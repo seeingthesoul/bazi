@@ -2194,7 +2194,9 @@ function validateAll() {
       errs.push(`月干不符五虎遁（年干「${GAN[yg]}」於「${ZHI[mz]}」月應為「${GAN[expMG]}」干），組合不存在`);
     }
     if (!unk) {
-      const expHG = ([0, 2, 4, 6, 8][dg % 5] + hz) % 10;
+      // 23:00換日且時支為子時，時干以已換日的次日日干起五鼠遁。
+      const effectiveDayGan = (hz === 0 && ziRule === '23') ? (dg + 1) % 10 : dg;
+      const expHG = ([0, 2, 4, 6, 8][effectiveDayGan % 5] + hz) % 10;
       if (hg !== expHG) {
         errs.push(`時干不符五鼠遁（日干「${GAN[dg]}」於「${ZHI[hz]}」時應為「${GAN[expHG]}」干），組合不存在`);
       }
@@ -2224,20 +2226,22 @@ function searchSiZhuCandidates() {
   const yg = +document.getElementById('szYG').value, yz = +document.getElementById('szYZ').value;
   const mz = +document.getElementById('szMZ').value;
   const dg = +document.getElementById('szDG').value, dz = +document.getElementById('szDZ').value;
-  const hz = +document.getElementById('szHZ').value;
+  const hg = +document.getElementById('szHG').value, hz = +document.getElementById('szHZ').value;
   const unk = document.getElementById('chkUnknownHour').checked;
   const tz = parseFloat(document.getElementById('inpTz').value);
 
   const targetYIdx = gzFromGZ(yg, yz);
   const targetDIdx = gzFromGZ(dg, dz);
 
+  // 反查必須使用真正代表該時支的鐘點；子時依換日規則分開測試。
+  // 23換日：以當日23:30代表子時，日柱按次日計；00換日：以00:30代表子時。
   let sampleHour = 12, hourDesc = '時辰不詳';
   if (!unk) {
     if (hz === 0) {
-      sampleHour = 0.5;
+      sampleHour = ziRule === '23' ? 23.5 : 0.5;
       hourDesc = ziRule === '23'
-        ? '子時 00:00–00:59（或前一日 23:00–23:59）'
-        : '子時 00:00–00:59（或當日 23:00–23:59）';
+        ? '子時 23:00–23:59（23:00換日）'
+        : '子時 00:00–00:59（00:00換日）';
     } else {
       sampleHour = hz * 2;
       hourDesc = `${ZHI[hz]}時 ${HOUR_RANGES[hz]}`;
@@ -2269,13 +2273,21 @@ function searchSiZhuCandidates() {
       const year = month > 2 ? C - 4716 : C - 4715;
       if (year < 1900 || year > 2100) continue;
 
-      if (dayPillarIdx(year, month, day) !== targetDIdx) continue;
+      const baseDIdx = dayPillarIdx(year, month, day);
+      const effectiveDIdx = (!unk && ziRule === '23' && sampleHour >= 23)
+        ? (baseDIdx + 1) % 60
+        : baseDIdx;
+      if (effectiveDIdx !== targetDIdx) continue;
+      if (!unk) {
+        const hp = hourPillar(effectiveDIdx % 10, sampleHour);
+        if (hp.gan !== hg || hp.zhi !== hz) continue;
+      }
       const testUTCJD = localToUTCJD(year, month, day, sampleHour, tz);
       if (testUTCJD >= startJie.jd && testUTCJD < endJie.jd) {
         const lu = solarToLunar(year, month, day);
         found.push({
           y: year, m: month, d: day,
-          h: unk ? 12 : Math.floor(sampleHour), mi: 0,
+          h: unk ? 12 : Math.floor(sampleHour), mi: 30,
           lunarText: formatLunarText(lu),
           hourDesc
         });
@@ -2371,13 +2383,15 @@ function computeBaZi(input) {
     const prev = [...jieList].reverse().find(j => j.jd <= birthUTCJD);
     if (prev) diffDays = birthUTCJD - prev.jd;
   }
-  const totalDaysAge = Math.round(diffDays * 120);
+  const totalDaysAge = Math.max(0, diffDays * 120);
+  // 三日折一年、一天折四個月；保留小數日，避免先四捨五入造成額外誤差。
   const startY = Math.floor(totalDaysAge / 360);
-  const remAfterY = totalDaysAge % 360;
+  const remAfterY = totalDaysAge - startY * 360;
   const startM = Math.floor(remAfterY / 30);
-  const startD = remAfterY % 30;
+  const startD = remAfterY - startM * 30;
 
-  const firstDaYunYear = y + startY + (m + startM > 12 ? 1 : 0);
+  // 起運年份按換算後的年、月、日推進；起運日仍以傳統30日折算法表示。
+  const firstDaYunYear = y + startY + (m - 1 + startM >= 12 ? 1 : 0);
   const startCalMonth = ((m - 1 + startM) % 12) + 1;
   const firstDaYunAge = firstDaYunYear - y + 1;
 
@@ -2667,13 +2681,14 @@ function getFlowDaysForMonth(fm, dayGan, hiddenTen, tz) {
   return days;
 }
 
-function getFlowHoursForDay(curFd, dayGan, hiddenTen) {
+function getFlowHoursForDay(curFd, dayGan, hiddenTen, ziRule = '23') {
   if (!curFd) return [];
   const baseDayGanIdx = g2i(curFd.g);
   const nextDayGanIdx = (baseDayGanIdx + 1) % 10;
   return FLOW_HOUR_SLOTS.map(slot => {
-    // 早子至亥時依當日日干起五鼠遁；晚子時(23-24)依換日邏輯採次日日干起五鼠遁
-    const useDayGan = slot.isLateZi ? nextDayGanIdx : baseDayGanIdx;
+    // 只有採23:00換日時，晚子時才使用次日日干起五鼠遁。
+    // 00:00換日則23:00–23:59仍屬當日日干。
+    const useDayGan = (slot.isLateZi && ziRule === '23') ? nextDayGanIdx : baseDayGanIdx;
     const startGan = [0, 2, 4, 6, 8][useDayGan % 5];
     const gIdx = (startGan + slot.zhi) % 10;
     const zCh = ZHI[slot.zhi];
@@ -2765,7 +2780,7 @@ function getCurrentFineSummary() {
   const curFm = fms[selMonthIdx] || fms[0];
   const fds = getFlowDaysForMonth(curFm, c.dayGan, c.hiddenTen, tz);
   const curFd = fds.find(d => d.dateKey === selDayDate) || fds[0];
-  const fhs = getFlowHoursForDay(curFd, c.dayGan, c.hiddenTen);
+  const fhs = getFlowHoursForDay(curFd, c.dayGan, c.hiddenTen, currentRec?.input?.ziRule || '23');
   const curFh = fhs[selHourIdx] || fhs[0];
 
   const parts = [`${selDyIdx === 0 ? '小運' : '大運'}${dyGz}`, `${selYear}${lnGz}年`];
@@ -2800,7 +2815,7 @@ function copyFineTextChart() {
   const curFm = flowMonths[selMonthIdx] || flowMonths[0];
   const flowDays = getFlowDaysForMonth(curFm, c.dayGan, c.hiddenTen, tz);
   const curFd = flowDays.find(d => d.dateKey === selDayDate) || flowDays[0];
-  const flowHours = getFlowHoursForDay(curFd, c.dayGan, c.hiddenTen);
+  const flowHours = getFlowHoursForDay(curFd, c.dayGan, c.hiddenTen, currentRec?.input?.ziRule || '23');
   const curFh = flowHours[selHourIdx] || flowHours[0];
 
   const activeFineCols = [
@@ -2919,7 +2934,7 @@ function renderFine() {
     curFd = flowDays.find(d => d.dateKey === todayKey) || flowDays[0];
     if (curFd) selDayDate = curFd.dateKey;
   }
-  const flowHours = getFlowHoursForDay(curFd, c.dayGan, c.hiddenTen);
+  const flowHours = getFlowHoursForDay(curFd, c.dayGan, c.hiddenTen, currentRec?.input?.ziRule || '23');
   if (selHourIdx < 0 || selHourIdx > 12) selHourIdx = 0;
   const curFh = flowHours[selHourIdx] || flowHours[0];
 
