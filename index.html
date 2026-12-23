@@ -413,7 +413,7 @@ body {
 }
 .fp-table {
   width: 100%;
-  min-width: 348px;
+  min-width: 520px;
   border-collapse: collapse;
   table-layout: fixed;
   text-align: center;
@@ -429,7 +429,22 @@ body {
   border: 1px solid #52555f;
 }
 .fp-table td { border: 1px solid #e2e4ea; padding: 3px 1px; vertical-align: middle; }
-.fp-table .col-lbl { width: 28px; font-size: 10px; color: #444; background: #f1f2f6; font-weight: 700; }
+.fp-table .col-lbl {
+  width: 30px;
+  font-size: 10px;
+  color: #444;
+  background: #f1f2f6;
+  font-weight: 700;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  box-shadow: 1px 0 0 #d4d7de;
+}
+.fp-table th.col-lbl {
+  background: #3d3f47;
+  color: #fff;
+  z-index: 3;
+}
 .fp-table .row-sub { background: #d5d7de; color: #222; font-size: 9.5px; line-height: 1.25; }
 .fp-table .row-sub .hl-age { color: #1649b8; font-weight: 700; }
 .fp-table .row-gan { background: #fff; }
@@ -1658,11 +1673,28 @@ let selDyIdx = 1;
 let selYear = new Date().getFullYear();
 let selMonthIdx = 0; // 0=寅月(立春起)..11=丑月(小寒起)
 let selDayDate = dateKeyOf(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
+let selHourIdx = 0; // 0=早子(00-01)..11=亥(21-23), 12=晚子(23-24)
 let editingLogId = null;
 let reverseCandidates = [];
 let selectedCandidateIdx = -1;
 let editingRecId = null;
 let deletingRecId = null;
+
+const FLOW_HOUR_SLOTS = [
+  { idx: 0,  name: '早子', range: '00-01', zhi: 0,  isLateZi: false },
+  { idx: 1,  name: '丑時', range: '01-03', zhi: 1,  isLateZi: false },
+  { idx: 2,  name: '寅時', range: '03-05', zhi: 2,  isLateZi: false },
+  { idx: 3,  name: '卯時', range: '05-07', zhi: 3,  isLateZi: false },
+  { idx: 4,  name: '辰時', range: '07-09', zhi: 4,  isLateZi: false },
+  { idx: 5,  name: '巳時', range: '09-11', zhi: 5,  isLateZi: false },
+  { idx: 6,  name: '午時', range: '11-13', zhi: 6,  isLateZi: false },
+  { idx: 7,  name: '未時', range: '13-15', zhi: 7,  isLateZi: false },
+  { idx: 8,  name: '申時', range: '15-17', zhi: 8,  isLateZi: false },
+  { idx: 9,  name: '酉時', range: '17-19', zhi: 9,  isLateZi: false },
+  { idx: 10, name: '戌時', range: '19-21', zhi: 10, isLateZi: false },
+  { idx: 11, name: '亥時', range: '21-23', zhi: 11, isLateZi: false },
+  { idx: 12, name: '晚子', range: '23-24', zhi: 0,  isLateZi: true }
+];
 
 const TST_CITIES = [
   { name: '自訂經度', lon: null, tz: null },
@@ -2443,6 +2475,25 @@ function getFlowDaysForMonth(fm, dayGan, hiddenTen, tz) {
   return days;
 }
 
+function getFlowHoursForDay(curFd, dayGan, hiddenTen) {
+  if (!curFd) return [];
+  const baseDayGanIdx = g2i(curFd.g);
+  const nextDayGanIdx = (baseDayGanIdx + 1) % 10;
+  return FLOW_HOUR_SLOTS.map(slot => {
+    // 早子至亥時依當日日干起五鼠遁；晚子時(23-24)依換日邏輯採次日日干起五鼠遁
+    const useDayGan = slot.isLateZi ? nextDayGanIdx : baseDayGanIdx;
+    const startGan = [0, 2, 4, 6, 8][useDayGan % 5];
+    const gIdx = (startGan + slot.zhi) % 10;
+    const zCh = ZHI[slot.zhi];
+    return {
+      ...slot,
+      g: GAN[gIdx], gWx: GAN_WX[gIdx], gTg: tenShort(dayGan, gIdx),
+      z: zCh, zWx: ZHI_WX[slot.zhi], zTg: hiddenTen[zCh][0].short,
+      gz: GAN[gIdx] + zCh
+    };
+  });
+}
+
 function locateNow(doRender = true) {
   if (!currentRec) return;
   const c = currentRec.computed;
@@ -2459,11 +2510,13 @@ function locateNow(doRender = true) {
     const idx = Math.floor((baziYear - c.firstDaYunYear) / 10) + 1;
     selDyIdx = Math.max(1, Math.min(c.daYun.length, idx));
   }
-  // 定位當前流月（寅月=0..丑月=11）與今日流日
+  // 定位當前流月（寅月=0..丑月=11）、今日流日與此刻流時
   const fms = getFlowMonthsForYear(selYear, c.dayGan, c.hiddenTen, tz);
   const curFm = fms.find(m => m.startJie && m.endJie && nowUTCJD >= m.startJie.jd && nowUTCJD < m.endJie.jd);
   selMonthIdx = curFm ? curFm.idx : 0;
   selDayDate = dateKeyOf(ny, nm, nd);
+  const hr = now.getHours();
+  selHourIdx = hr === 0 ? 0 : (hr === 23 ? 12 : Math.floor((hr + 1) / 2));
   if (doRender) renderFine();
 }
 
@@ -2496,6 +2549,11 @@ function selectFlowDay(dateKey) {
   renderFine();
 }
 
+function selectFlowHour(hIdx) {
+  selHourIdx = hIdx;
+  renderFine();
+}
+
 function getCurrentFineSummary() {
   if (!currentRec) return '';
   const c = currentRec.computed;
@@ -2508,7 +2566,9 @@ function getCurrentFineSummary() {
   const curFm = fms[selMonthIdx] || fms[0];
   const fds = getFlowDaysForMonth(curFm, c.dayGan, c.hiddenTen, tz);
   const curFd = fds.find(d => d.dateKey === selDayDate) || fds[0];
-  return `${selDyIdx === 0 ? '小運' : '大運'}${dyGz}・${selYear}${lnGz}年・${curFm.gz}月(${curFm.jieName})・${curFd ? `${curFd.m}/${curFd.d} ${curFd.gz}日` : ''}`;
+  const fhs = getFlowHoursForDay(curFd, c.dayGan, c.hiddenTen);
+  const curFh = fhs[selHourIdx] || fhs[0];
+  return `${selDyIdx === 0 ? '小運' : '大運'}${dyGz}・${selYear}${lnGz}年・${curFm.gz}月(${curFm.jieName})・${curFd ? `${curFd.m}/${curFd.d} ${curFd.gz}日` : ''}${curFh ? `・${curFh.name}(${curFh.range}) ${curFh.gz}時` : ''}`;
 }
 
 function renderFine() {
@@ -2552,12 +2612,17 @@ function renderFine() {
     curFd = flowDays.find(d => d.dateKey === todayKey) || flowDays[0];
     if (curFd) selDayDate = curFd.dateKey;
   }
+  const flowHours = getFlowHoursForDay(curFd, c.dayGan, c.hiddenTen);
+  if (selHourIdx < 0 || selHourIdx > 12) selHourIdx = 0;
+  const curFh = flowHours[selHourIdx] || flowHours[0];
+
   const lmGz = curFm.gz;
   const ldGz = curFd ? curFd.gz : null;
+  const lhGz = curFh ? curFh.gz : null;
 
-  // 八柱並列：時柱、日柱、月柱、年柱、大運、流年、流月、流日
-  const eight = [c.four[3], c.four[2], c.four[1], c.four[0], dyGz, lnGz, lmGz, ldGz];
-  const eightHeaders = ["時柱","日柱","月柱","年柱","大運","流年","流月","流日"];
+  // 九柱並列：時柱、日柱、月柱、年柱、大運、流年、流月、流日、流時
+  const nine = [c.four[3], c.four[2], c.four[1], c.four[0], dyGz, lnGz, lmGz, ldGz, lhGz];
+  const nineHeaders = ["時柱","日柱","月柱","年柱","大運","流年","流月","流日","流時"];
 
   const flowYears = [];
   let fyStart, fyCount;
@@ -2578,29 +2643,30 @@ function renderFine() {
     });
   }
 
-  const rel8 = analyzeRelations(eight.map(x => x ? x[0] : null), eight.map(x => x ? x[1] : null));
+  const rel9 = analyzeRelations(nine.map(x => x ? x[0] : null), nine.map(x => x ? x[1] : null));
 
   contentEl.innerHTML = `
     <div class="card" style="padding:6px;">
       <div class="fp-bar">
-        <span>細盤八柱（原局＋歲運流月流日）</span>
-        <button onclick="locateNow(true)">歲運定位 (今日)</button>
+        <span>細盤九柱（原局＋歲運流月流日流時）</span>
+        <button onclick="locateNow(true)">歲運定位 (此刻)</button>
       </div>
 
       <div class="fp-scroll-wrap">
         <table class="fp-table">
-          <tr><th class="col-lbl">項目</th>${eightHeaders.map(h => `<th>${h}</th>`).join('')}</tr>
+          <tr><th class="col-lbl">項目</th>${nineHeaders.map(h => `<th>${h}</th>`).join('')}</tr>
           <tr class="row-sub">
             <td class="col-lbl">時<br>序</td>
-            <td colspan="4" style="font-size:9.5px;color:#333;">點選下方大運／流年／流月／流日切換</td>
+            <td colspan="4" style="font-size:9.5px;color:#333;">點選下方大運／流年／流月／流日／流時切換</td>
             <td><div class="hl-age">${dyAgeTxt}</div><div class="hl-age">${dyYearTxt}</div></td>
             <td><div>${ageSel}歲</div><div>${selYear}</div></td>
             <td><div>${curFm.jieName}</div><div>${curFm.startMD}</div></td>
             <td><div>${curFd ? `${curFd.m}/${curFd.d}` : '—'}</div><div style="font-size:8.5px;">${curFd ? curFd.lunarShort.slice(-2) : ''}</div></td>
+            <td><div class="hl-age">${curFh ? curFh.name : '—'}</div><div style="font-size:8.5px;">${curFh ? curFh.range : ''}</div></td>
           </tr>
           <tr class="row-gan">
             <td class="col-lbl">天干</td>
-            ${eight.map((gz, i) => {
+            ${nine.map((gz, i) => {
               if (!gz) return `<td><div class="gz-cell"><span class="gz-big" style="color:#999;">—</span></div></td>`;
               const g = gz[0];
               const sideHtml = (i === 1)
@@ -2611,16 +2677,16 @@ function renderFine() {
           </tr>
           <tr class="row-zhi">
             <td class="col-lbl">地支</td>
-            ${eight.map(gz => {
+            ${nine.map(gz => {
               if (!gz) return `<td><div class="gz-cell"><span class="gz-big" style="color:#777;">—</span></div></td>`;
               const z = gz[1];
               const tgs = c.hiddenTen[z].map(x => `<span>${x.short}</span>`).join('');
               return `<td><div class="gz-cell"><span class="gz-big wx-${ZHI_WX[z2i(z)]}">${z}</span><div class="gz-side">${tgs}</div></div></td>`;
             }).join('')}
           </tr>
-          <tr class="row-meta"><td class="col-lbl">星運</td>${eight.map(gz => `<td>${gz ? stageOf(c.dayGan, z2i(gz[1])) : '—'}</td>`).join('')}</tr>
-          <tr class="row-meta2"><td class="col-lbl">自坐</td>${eight.map(gz => `<td>${gz ? stageOf(g2i(gz[0]), z2i(gz[1])) : '—'}</td>`).join('')}</tr>
-          <tr class="row-meta3"><td class="col-lbl">空亡</td>${eight.map(gz => `<td>${gz ? kongWangOf(gz) : '—'}</td>`).join('')}</tr>
+          <tr class="row-meta"><td class="col-lbl">星運</td>${nine.map(gz => `<td>${gz ? stageOf(c.dayGan, z2i(gz[1])) : '—'}</td>`).join('')}</tr>
+          <tr class="row-meta2"><td class="col-lbl">自坐</td>${nine.map(gz => `<td>${gz ? stageOf(g2i(gz[0]), z2i(gz[1])) : '—'}</td>`).join('')}</tr>
+          <tr class="row-meta3"><td class="col-lbl">空亡</td>${nine.map(gz => `<td>${gz ? kongWangOf(gz) : '—'}</td>`).join('')}</tr>
         </table>
       </div>
 
@@ -2650,7 +2716,7 @@ function renderFine() {
 
       <!-- 流年橫列 -->
       <div class="fp-bar" style="border-radius:0;background:#555762;">
-        <span>點選流年切換八柱與流月</span>
+        <span>點選流年切換九柱與流月</span>
         <span>流年 (${flowYears[0].year}–${flowYears[flowYears.length - 1].year})</span>
       </div>
       <div class="strip-wrap">
@@ -2667,9 +2733,9 @@ function renderFine() {
         </div>
       </div>
 
-      <!-- 流月橫列（可點選切換八柱流月與下方流日） -->
+      <!-- 流月橫列（可點選切換九柱流月與下方流日） -->
       <div class="fp-bar" style="border-radius:0;background:#5d606c;">
-        <span>點選流月切換八柱與流日（依節氣起算）</span>
+        <span>點選流月切換九柱與流日（依節氣起算）</span>
         <span>${selYear}年 十二流月</span>
       </div>
       <div class="strip-wrap">
@@ -2686,9 +2752,9 @@ function renderFine() {
         </div>
       </div>
 
-      <!-- 流日橫列（可點選切換八柱流日） -->
+      <!-- 流日橫列（可點選切換九柱流日與下方流時） -->
       <div class="fp-bar" style="border-radius:0;background:#686b78;">
-        <span>點選流日切換八柱（${curFm.jieName}起 ${flowDays.length}日）</span>
+        <span>點選流日切換九柱與流時（${curFm.jieName}起 ${flowDays.length}日）</span>
         <span>${curFd ? `已選 ${curFd.y}/${curFd.m}/${curFd.d}（${curFd.lunarShort}）` : ''}</span>
       </div>
       <div class="strip-wrap">
@@ -2705,14 +2771,33 @@ function renderFine() {
         </div>
       </div>
 
+      <!-- 流時橫列（新增：早子00-01 至 晚子23-24 共 13 時段） -->
+      <div class="fp-bar" style="border-radius:0;background:#727584;">
+        <span>點選流時切換九柱（早子至亥採當日五鼠遁，晚子採次日日干）</span>
+        <span>${curFh ? `${curFh.name} ${curFh.range}` : ''}</span>
+      </div>
+      <div class="strip-wrap">
+        <div class="strip-row">
+          <div class="strip-lbl">流時</div>
+          ${flowHours.map(h => `
+          <div class="strip-item${selHourIdx === h.idx ? ' active' : ''}" onclick="selectFlowHour(${h.idx})">
+            <div class="top-meta">${h.name}<br>${h.range}</div>
+            <div class="gz-box">
+              <div class="line"><span class="ch wx-${h.gWx}">${h.g}</span><span class="tg">${h.gTg}</span></div>
+              <div class="line"><span class="ch wx-${h.zWx}">${h.z}</span><span class="tg">${h.zTg}</span></div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+
       <div class="wx-state">
         ${c.seasonStates.map(s => `<span class="wx-${s.wx}">${s.wx}${s.st}</span>`).join('')}
       </div>
 
       <div class="tip-box" style="border-top:none;">
-        <div class="tip-head">細盤八柱提示（原局＋大運＋流年＋流月＋流日）</div>
-        <div class="tip-row"><div class="tip-k">天干</div><div class="tip-v">${rel8.gan}</div></div>
-        <div class="tip-row"><div class="tip-k">地支</div><div class="tip-v">${rel8.zhi}</div></div>
+        <div class="tip-head">【細盤九柱提示】（原局＋大運＋流年＋流月＋流日＋流時）</div>
+        <div class="tip-row"><div class="tip-k">天干</div><div class="tip-v">${rel9.gan}</div></div>
+        <div class="tip-row"><div class="tip-k">地支</div><div class="tip-v">${rel9.zhi}</div></div>
       </div>
     </div>
   `;
