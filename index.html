@@ -1856,7 +1856,9 @@ function computePillarsCore({ y, m, d, h = 12, mi = 0, unknownHour = false, tz =
 
   let hIdx = -1, hGz = null;
   if (!unknownHour) {
-    const hP = hourPillar(dayGan, effH);
+    // 晚子時的時干一律依次日日干起五鼠遁；日柱本身仍按所選換日規則計算。
+    const hourDayGan = effH >= 23 ? ((dIdxBase + 1) % 60) % 10 : dayGan;
+    const hP = hourPillar(hourDayGan, effH);
     hIdx = gzFromGZ(hP.gan, hP.zhi);
     hGz = i2gz(hIdx);
   }
@@ -2480,10 +2482,12 @@ function validateAll() {
       errs.push(`月干不符五虎遁（年干「${GAN[yg]}」於「${ZHI[mz]}」月應為「${GAN[expMG]}」干），組合不存在`);
     }
     if (!unk) {
-      // 日柱 dg 即為命盤最終日干，五鼠遁一律依最終日干推算
-      const expHG = ([0, 2, 4, 6, 8][dg % 5] + hz) % 10;
-      if (hg !== expHG) {
-        errs.push(`時干不符五鼠遁（日干「${GAN[dg]}」於「${ZHI[hz]}」時應為「${GAN[expHG]}」干），組合不存在`);
+      // 晚子時的時干依次日日干起遁；0:00換日下早子仍依當日日干。
+      const hourDayGans = hz === 0 && zr === '00' ? [dg, (dg + 1) % 10] : [dg];
+      const expHGs = [...new Set(hourDayGans.map(hourDayGan => ([0, 2, 4, 6, 8][hourDayGan % 5] + hz) % 10))];
+      if (!expHGs.includes(hg)) {
+        const expected = expHGs.map(expHG => `「${GAN[expHG]}」`).join('或');
+        errs.push(`時干不符五鼠遁（「${ZHI[hz]}」時應為${expected}干），組合不存在`);
       }
     }
 
@@ -2538,15 +2542,18 @@ function runSelfTests() {
       }
     },
     {
-      name: '子時換日規則',
+      name: '早子與晚子五鼠遁',
       run: () => {
-        const base = { y: 2024, m: 5, d: 1, h: 23, mi: 30, tz: 8, unknownHour: false };
-        const noSwap = computePillarsCore({ ...base, ziRule: '00' });
-        const swap = computePillarsCore({ ...base, ziRule: '23' });
-        if ((gzIdx(swap.four[2]) - gzIdx(noSwap.four[2]) + 60) % 60 !== 1) throw new Error('晚子時應在 23:00 換至次日日柱');
-        const midnightBase = computePillarsCore({ ...base, h: 0, mi: 30, ziRule: '00' });
-        const midnight23 = computePillarsCore({ ...base, h: 0, mi: 30, ziRule: '23' });
-        if (midnightBase.four[2] !== midnight23.four[2]) throw new Error('00:00 換日規則不應在 00:30 產生差異');
+        const base = { y: 2026, m: 12, d: 23, h: 23, mi: 30, tz: 8, unknownHour: false };
+        const late00 = computePillarsCore({ ...base, ziRule: '00' });
+        const late23 = computePillarsCore({ ...base, ziRule: '23' });
+        const early00 = computePillarsCore({ ...base, h: 0, mi: 30, ziRule: '00' });
+        if (late00.four[2] !== '辛未' || late00.four[3] !== '庚子') throw new Error(`2026/12/23 23:30（0:00換日）應為辛未日、庚子時，實際為${late00.four[2]}日、${late00.four[3]}時`);
+        if (late23.four[2] !== '壬申' || late23.four[3] !== '庚子') throw new Error(`23:00換日下晚子應為壬申日、庚子時，實際為${late23.four[2]}日、${late23.four[3]}時`);
+        if (early00.four[2] !== '辛未' || early00.four[3] !== '戊子') throw new Error(`早子時應依當日日干排為辛未日、戊子時，實際為${early00.four[2]}日、${early00.four[3]}時`);
+        const hidden = Object.fromEntries(ZHI.map(z => [z, [{ short: '測' }]]));
+        const flowHours = getFlowHoursForDay({ g: '辛' }, 0, hidden, '00');
+        if (flowHours[0]?.gz !== '戊子' || flowHours[12]?.gz !== '庚子') throw new Error('細盤流時應分別顯示早子戊子、晚子庚子');
       }
     },
     {
@@ -3109,7 +3116,7 @@ function getFlowHoursForDay(curFd, dayGan, hiddenTen, ziRuleVal = '23') {
   const baseDayGanIdx = g2i(curFd.g);
   const nextDayGanIdx = (baseDayGanIdx + 1) % 10;
   return FLOW_HOUR_SLOTS.map(slot => {
-    const useDayGan = (slot.isLateZi && ziRuleVal === '23') ? nextDayGanIdx : baseDayGanIdx;
+    const useDayGan = slot.isLateZi ? nextDayGanIdx : baseDayGanIdx;
     const startGan = [0, 2, 4, 6, 8][useDayGan % 5];
     const gIdx = (startGan + slot.zhi) % 10;
     const zCh = ZHI[slot.zhi];
@@ -3414,7 +3421,7 @@ function renderFine() {
         </div>`;
     }
   }
-  const ziRuleHint = zr === '23' ? '23:00換日・晚子採次日五鼠遁' : '0:00換日・晚子採當日五鼠遁';
+  const ziRuleHint = zr === '23' ? '23:00換日・晚子採次日五鼠遁' : '0:00換日・日柱不換、晚子採次日五鼠遁';
 
   const cols = [
     { key: 'hour',  header: '時柱', gz: c.four[3], isDayMaster: false, subHtml: '' },
