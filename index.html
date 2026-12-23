@@ -833,7 +833,29 @@ body {
   .tab { font-size: 11.5px; padding: 10px 1px; letter-spacing: -0.3px; }
   .gz-big { font-size: 18px; }
   .gz-side { font-size: 8.5px; }
-/* ... existing code ... -->
+  .mp-table .mp-gan, .mp-table .mp-zhi { font-size: 23px; }
+  .fp-table .col-lbl, .strip-lbl { width: 26px; font-size: 9px; }
+  .strip-item { min-width: 40px; }
+  .strip-item .ch { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 頂部導覽列 -->
+<div class="appbar">
+  <div class="appbar-left">
+    <div class="title" id="hdName">八字命盤・現代人生戰略</div>
+    <div class="sub" id="hdSub">請輸入生辰排盤或由「記錄」載入</div>
+  </div>
+  <div class="appbar-actions">
+    <button class="iconbtn" onclick="switchTab('input')" title="新增排盤">＋排盤</button>
+    <button class="iconbtn" onclick="exportJSON()" title="匯出 JSON 備份">⬇匯出</button>
+    <button class="iconbtn" onclick="document.getElementById('importFile').click()" title="匯入 JSON 備份">⬆匯入</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
+  </div>
+</div>
+
 <!-- 主分頁切換 -->
 <div class="tabs">
   <div class="tab active" data-t="input" onclick="switchTab('input')">排盤</div>
@@ -1004,6 +1026,24 @@ body {
 
       <button class="btn-primary" id="btnSubmitChart" onclick="submitChart()">開始排盤</button>
     </div>
+  </div>
+
+  <!-- ============ 分頁 2：命盤 ============ -->
+  <div class="panel" id="p-chart">
+    <div id="chartEmpty" class="card" style="text-align:center;color:#7a818f;padding:30px 12px;">
+      尚未載入命盤，請先至「排盤」輸入生辰，或由「記錄」載入既有命盤。
+    </div>
+    <div id="chartContent" style="display:none;"></div>
+  </div>
+
+  <!-- ============ 分頁 3：細盤（可切換6~9柱） ============ -->
+  <div class="panel" id="p-fine">
+    <div id="fineEmpty" class="card" style="text-align:center;color:#7a818f;padding:30px 12px;">
+      尚未載入命盤，請先排盤或由「記錄」載入後檢視細盤。
+    </div>
+    <div id="fineContent" style="display:none;"></div>
+  </div>
+
   <!-- ============ 分頁 3.5：雙人合盤分析 ============ -->
   <div class="panel" id="p-synastry">
     <div id="synContent"></div>
@@ -4325,6 +4365,7 @@ function confirmEditRecord() {
   persistLocalFallback();
   window.saveRecordToCloud?.(rec);
   if (currentRec && currentRec.id === rec.id) document.getElementById('hdName').textContent = rec.name;
+  renderSynastry();
   renderHistory();
   closeModal('editModal');
   showToast('已更新名稱與備註');
@@ -4390,6 +4431,7 @@ function importJSON(inp) {
       });
       records.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
       persistLocalFallback();
+      renderSynastry();
       renderHistory();
       showToast(`已成功匯入 ${added} 筆新記錄`);
     } catch (err) {
