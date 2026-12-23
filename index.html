@@ -165,6 +165,21 @@ body {
   text-align: center;
   outline: none;
 }
+ .num-box input::placeholder { color: #cbd1da; opacity: 1; font-weight: 400; }
+.num-box .number-pick {
+  flex: 0 0 auto;
+  max-width: 54px;
+  border: 0;
+  border-left: 1px solid #e2e5eb;
+  border-radius: 0;
+  background: transparent;
+  color: #8992a0;
+  font-size: 11px;
+  padding: 8px 1px 8px 4px;
+  outline: none;
+  cursor: pointer;
+}
+.num-box .number-pick:focus { color: #1a6fd4; }
 .num-box span { font-size: 12px; color: #7a818f; flex-shrink: 0; }
 .text-inp, .sel-inp {
   width: 100%;
@@ -891,16 +906,16 @@ body {
         <div class="form-group">
           <label class="form-label">西曆出生日期（1900–2100）</label>
           <div class="input-row">
-            <div class="num-box" style="flex:1.4;"><input type="text" inputmode="numeric" id="sYear" maxlength="4" placeholder="1990" oninput="validateAll()"><span>年</span></div>
-            <div class="num-box"><input type="text" inputmode="numeric" id="sMonth" maxlength="2" placeholder="5" oninput="validateAll()"><span>月</span></div>
-            <div class="num-box"><input type="text" inputmode="numeric" id="sDay" maxlength="2" placeholder="15" oninput="validateAll()"><span>日</span></div>
+            <div class="num-box" style="flex:1.4;"><input type="text" inputmode="numeric" id="sYear" maxlength="4" placeholder="1990" oninput="validateAll()"><select class="number-pick" id="sYearPick" aria-label="選擇sYear數字" title="選擇數字"></select><span>年</span></div>
+            <div class="num-box"><input type="text" inputmode="numeric" id="sMonth" maxlength="2" placeholder="5" oninput="validateAll()"><select class="number-pick" id="sMonthPick" aria-label="選擇sMonth數字" title="選擇數字"></select><span>月</span></div>
+            <div class="num-box"><input type="text" inputmode="numeric" id="sDay" maxlength="2" placeholder="15" oninput="validateAll()"><select class="number-pick" id="sDayPick" aria-label="選擇sDay數字" title="選擇數字"></select><span>日</span></div>
           </div>
         </div>
         <div class="form-group" id="solarTimeWrap">
           <label class="form-label">出生時間（24小時制）</label>
           <div class="input-row">
-            <div class="num-box"><input type="text" inputmode="numeric" id="sHour" maxlength="2" placeholder="14" oninput="validateAll()"><span>時</span></div>
-            <div class="num-box"><input type="text" inputmode="numeric" id="sMin" maxlength="2" placeholder="30" oninput="validateAll()"><span>分</span></div>
+            <div class="num-box"><input type="text" inputmode="numeric" id="sHour" maxlength="2" placeholder="14" oninput="validateAll()"><select class="number-pick" id="sHourPick" aria-label="選擇sHour數字" title="選擇數字"></select><span>時</span></div>
+            <div class="num-box"><input type="text" inputmode="numeric" id="sMin" maxlength="2" placeholder="30" oninput="validateAll()"><select class="number-pick" id="sMinPick" aria-label="選擇sMin數字" title="選擇數字"></select><span>分</span></div>
           </div>
         </div>
         <div id="solarMsg"></div>
@@ -911,9 +926,9 @@ body {
         <div class="form-group">
           <label class="form-label">農曆出生日期（1900–2100）</label>
           <div class="input-row">
-            <div class="num-box" style="flex:1.4;"><input type="text" inputmode="numeric" id="lYear" maxlength="4" placeholder="1990" oninput="validateAll()"><span>年</span></div>
-            <div class="num-box"><input type="text" inputmode="numeric" id="lMonth" maxlength="2" placeholder="4" oninput="validateAll()"><span>月</span></div>
-            <div class="num-box"><input type="text" inputmode="numeric" id="lDay" maxlength="2" placeholder="21" oninput="validateAll()"><span>日</span></div>
+            <div class="num-box" style="flex:1.4;"><input type="text" inputmode="numeric" id="lYear" maxlength="4" placeholder="1990" oninput="validateAll()"><select class="number-pick" id="lYearPick" aria-label="選擇lYear數字" title="選擇數字"></select><span>年</span></div>
+            <div class="num-box"><input type="text" inputmode="numeric" id="lMonth" maxlength="2" placeholder="4" oninput="validateAll()"><select class="number-pick" id="lMonthPick" aria-label="選擇lMonth數字" title="選擇數字"></select><span>月</span></div>
+            <div class="num-box"><input type="text" inputmode="numeric" id="lDay" maxlength="2" placeholder="21" oninput="validateAll()"><select class="number-pick" id="lDayPick" aria-label="選擇lDay數字" title="選擇數字"></select><span>日</span></div>
           </div>
           <div style="margin-top:8px;">
             <label class="check-lbl"><input type="checkbox" id="lLeap" onchange="validateAll()"> 閏月</label>
@@ -922,8 +937,8 @@ body {
         <div class="form-group" id="lunarTimeWrap">
           <label class="form-label">出生時間（24小時制）</label>
           <div class="input-row">
-            <div class="num-box"><input type="text" inputmode="numeric" id="lHour" maxlength="2" placeholder="14" oninput="validateAll()"><span>時</span></div>
-            <div class="num-box"><input type="text" inputmode="numeric" id="lMin" maxlength="2" placeholder="30" oninput="validateAll()"><span>分</span></div>
+            <div class="num-box"><input type="text" inputmode="numeric" id="lHour" maxlength="2" placeholder="14" oninput="validateAll()"><select class="number-pick" id="lHourPick" aria-label="選擇lHour數字" title="選擇數字"></select><span>時</span></div>
+            <div class="num-box"><input type="text" inputmode="numeric" id="lMin" maxlength="2" placeholder="30" oninput="validateAll()"><select class="number-pick" id="lMinPick" aria-label="選擇lMin數字" title="選擇數字"></select><span>分</span></div>
           </div>
         </div>
         <div id="lunarMsg"></div>
@@ -4943,7 +4958,38 @@ function importJSON(inp) {
 /* ============================================================================
    初始化啟動（同時消費可能已提前抵達的雲端資料）
    ============================================================================ */
+// 出生日期及時間數字選單：保留手動輸入，同時提供下拉選擇
+function initBirthNumberPickers() {
+  const ranges = {
+    sYear: [1900, 2100], sMonth: [1, 12], sDay: [1, 31],
+    sHour: [0, 23], sMin: [0, 59],
+    lYear: [1900, 2100], lMonth: [1, 12], lDay: [1, 30],
+    lHour: [0, 23], lMin: [0, 59]
+  };
+  Object.entries(ranges).forEach(([inputId, [min, max]]) => {
+    const input = document.getElementById(inputId);
+    const picker = document.getElementById(inputId + 'Pick');
+    if (!input || !picker) return;
+    picker.innerHTML = '<option value="">選</option>';
+    for (let value = min; value <= max; value++) {
+      const option = document.createElement('option');
+      option.value = String(value);
+      option.textContent = String(value).padStart(inputId.toLowerCase().includes('year') ? 4 : 2, '0');
+      picker.appendChild(option);
+    }
+    picker.addEventListener('change', () => {
+      if (picker.value === '') return;
+      input.value = picker.value;
+      validateAll();
+    });
+    input.addEventListener('input', () => {
+      picker.value = [...picker.options].some(o => o.value === input.value) ? input.value : '';
+    });
+  });
+}
+
 initControls();
+initBirthNumberPickers();
 loadLocalFallback();
 if (Array.isArray(window._pendingCloudRecords)) {
   window.onCloudRecordsUpdated(window._pendingCloudRecords);
