@@ -406,6 +406,48 @@ body {
   font-weight: 600;
 }
 .fp-bar button:active { background: #1a6fd4; }
+.fp-bar-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.fp-ctrl-bar {
+  background: #f1f2f6;
+  border-left: 1px solid #d4d7de;
+  border-right: 1px solid #d4d7de;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.fp-ctrl-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.fp-ctrl-lbl { font-size: 11px; color: #555b66; font-weight: 700; }
+.fp-toggle {
+  border: 1px solid #cfd4df;
+  background: #fff;
+  color: #555b66;
+  border-radius: 14px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s;
+}
+.fp-toggle.on {
+  background: #1a6fd4;
+  border-color: #1a6fd4;
+  color: #fff;
+}
+.fp-copy-btn {
+  border: 1px solid #1a6fd4;
+  background: #edf5ff;
+  color: #1352a8;
+  border-radius: 14px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fp-copy-btn:active { background: #d6e8ff; }
 
 .fp-scroll-wrap {
   overflow-x: auto;
@@ -677,47 +719,129 @@ body {
 }
 .toast.show { display: block; }
 
+/* 解盤年份選擇列 */
+.ai-year-bar {
+  background: #f5f7fb;
+  border: 1px solid #dce2ee;
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 10px;
+}
+.ai-year-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ai-year-meta {
+  font-size: 12px;
+  color: #1649b8;
+  font-weight: 600;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.quick-yr-btn {
+  border: 1px solid #cfd4df;
+  background: #fff;
+  color: #2c313a;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.quick-yr-btn.active {
+  background: #1a6fd4;
+  border-color: #1a6fd4;
+  color: #fff;
+}
+
+/* ============ 合盤分析樣式 ============ */
+.syn-pair-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px;
+  align-items: end;
+}
+.syn-swap-btn {
+  background: #edf5ff;
+  color: #1a6fd4;
+  border: 1px solid #bad7ff;
+  border-radius: 8px;
+  padding: 8px 9px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 1px;
+}
+.syn-swap-btn:active { background: #d6e8ff; }
+.syn-compare-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: center;
+  font-size: 12px;
+  border: 1px solid #d4d7de;
+  background: #fff;
+}
+.syn-compare-tbl th {
+  background: #3d3f47;
+  color: #fff;
+  padding: 6px 2px;
+  border: 1px solid #52555f;
+  font-size: 11px;
+}
+.syn-compare-tbl td {
+  border: 1px solid #e2e4ea;
+  padding: 5px 3px;
+  vertical-align: middle;
+}
+.syn-compare-tbl .syn-k {
+  width: 44px;
+  background: #f1f2f6;
+  font-weight: 700;
+  font-size: 11px;
+  color: #444;
+}
+.syn-gz { font-size: 19px; font-weight: 800; line-height: 1.15; }
+.syn-sub { font-size: 10.5px; color: #555b66; margin-top: 2px; }
+.syn-score-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 12px;
+}
+.syn-score-lbl { width: 78px; font-weight: 700; color: #2c313a; flex-shrink: 0; }
+.syn-score-track { flex: 1; height: 9px; background: #ebedf2; border-radius: 5px; overflow: hidden; }
+.syn-score-fill { height: 100%; border-radius: 5px; background: #1a6fd4; }
+.syn-score-val { width: 42px; text-align: right; font-weight: 700; color: #1a6fd4; }
+.syn-tag-box {
+  background: #f8f9fb;
+  border: 1px solid #e2e5ec;
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  margin-top: 6px;
+}
+
 /* 窄螢幕手機優化 (360px-430px) */
 @media (max-width: 440px) {
   .wrap { padding: 6px; }
   .card { padding: 10px 8px; }
-  .tab { font-size: 12px; padding: 10px 1px; }
+  .tab { font-size: 11.5px; padding: 10px 1px; letter-spacing: -0.3px; }
   .gz-big { font-size: 18px; }
   .gz-side { font-size: 8.5px; }
-  .mp-table .mp-gan, .mp-table .mp-zhi { font-size: 24px; }
-  .fp-table th { font-size: 10px; }
-  .fp-table .col-lbl, .lm-table .lm-lbl, .strip-lbl { width: 25px; font-size: 9px; }
-  .fp-table .row-meta, .fp-table .row-meta2 { font-size: 9.5px; }
-  .fp-table .row-meta3 { font-size: 9px; }
-  .strip-item { min-width: 40px; }
-  .strip-item .ch { font-size: 14px; }
-  .wx-state { font-size: 13px; }
-}
-</style>
-</head>
-<body>
-
-<!-- 頂部導覽列 -->
-<div class="appbar">
-  <div class="appbar-left">
-    <div class="title" id="hdName">八字命盤・人生戰略</div>
-    <div class="sub" id="hdSub">請輸入生辰開始排盤</div>
-  </div>
-  <div class="appbar-actions">
-    <button class="iconbtn" onclick="switchTab('input')">＋排盤</button>
-    <button class="iconbtn" onclick="exportJSON()" title="匯出JSON備份">⬇備份</button>
-    <button class="iconbtn" onclick="document.getElementById('importFile').click()" title="匯入JSON備份">⬆匯入</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
-  </div>
-</div>
-
+/* ... existing code ... -->
 <!-- 主分頁切換 -->
 <div class="tabs">
   <div class="tab active" data-t="input" onclick="switchTab('input')">排盤</div>
   <div class="tab" data-t="chart" onclick="switchTab('chart')">命盤</div>
   <div class="tab" data-t="fine" onclick="switchTab('fine')">細盤</div>
-  <div class="tab" data-t="ai" onclick="switchTab('ai')">戰略解盤</div>
-  <div class="tab" data-t="notes" onclick="switchTab('notes')">評語反饋</div>
+  <div class="tab" data-t="synastry" onclick="switchTab('synastry')">合盤</div>
+  <div class="tab" data-t="ai" onclick="switchTab('ai')">解盤</div>
+  <div class="tab" data-t="notes" onclick="switchTab('notes')">評語</div>
   <div class="tab" data-t="history" onclick="switchTab('history')">記錄</div>
 </div>
 
@@ -880,22 +1004,9 @@ body {
 
       <button class="btn-primary" id="btnSubmitChart" onclick="submitChart()">開始排盤</button>
     </div>
-  </div>
-
-  <!-- ============ 分頁 2：命盤 ============ -->
-  <div class="panel" id="p-chart">
-    <div id="chartEmpty" class="card" style="text-align:center;color:#7a818f;padding:30px 12px;">
-      尚未載入命盤，請先至「排盤輸入」填寫生辰或從「歷史記錄」選擇。
-    </div>
-    <div id="chartContent" style="display:none;"></div>
-  </div>
-
-  <!-- ============ 分頁 3：細盤 ============ -->
-  <div class="panel" id="p-fine">
-    <div id="fineEmpty" class="card" style="text-align:center;color:#7a818f;padding:30px 12px;">
-      尚未載入命盤，請先排盤或從歷史記錄載入。
-    </div>
-    <div id="fineContent" style="display:none;"></div>
+  <!-- ============ 分頁 3.5：雙人合盤分析 ============ -->
+  <div class="panel" id="p-synastry">
+    <div id="synContent"></div>
   </div>
 
   <!-- ============ 分頁 4：戰略解盤 ============ -->
@@ -909,6 +1020,20 @@ body {
           <span>現代人生戰略顧問解盤</span>
           <span id="aiTimeLbl" style="font-size:11px;color:#7a818f;font-weight:400;"></span>
         </div>
+
+        <!-- 解盤目標年份選擇列 -->
+        <div class="ai-year-bar">
+          <div class="ai-year-top">
+            <span style="font-size:12px;font-weight:700;color:#2c313a;">解盤流年年份：</span>
+            <select class="sel-inp" id="selAiYear" onchange="onAiYearChange()" style="width:auto;min-width:142px;padding:5px 8px;font-size:13px;background:#fff;"></select>
+            <button class="quick-yr-btn" id="qYrPrev" onclick="setAiQuickYear(-1)">去年</button>
+            <button class="quick-yr-btn" id="qYrCur" onclick="setAiQuickYear(0)">今年</button>
+            <button class="quick-yr-btn" id="qYrNext" onclick="setAiQuickYear(1)">明年</button>
+            <button class="quick-yr-btn" onclick="syncAiYearFromFine()" title="帶入細盤目前選定的流年">同步細盤</button>
+          </div>
+          <div id="aiYearMeta" class="ai-year-meta"></div>
+        </div>
+
         <div class="ai-header">
           <div id="aiStatusTxt" style="font-size:12px;color:#555b66;">基於精確排盤數據，去宿命化五維度解析</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1674,11 +1799,27 @@ let selYear = new Date().getFullYear();
 let selMonthIdx = 0; // 0=寅月(立春起)..11=丑月(小寒起)
 let selDayDate = dateKeyOf(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
 let selHourIdx = 0; // 0=早子(00-01)..11=亥(21-23), 12=晚子(23-24)
+let showFlowMonth = true;
+let showFlowDay = true;
+let showFlowHour = true;
+let aiTargetYear = new Date().getFullYear();
+let synAId = '';
+let synBId = '';
+let synRelType = 'partner';
+let synYear = new Date().getFullYear();
+let synReadings = {};
 let editingLogId = null;
 let reverseCandidates = [];
 let selectedCandidateIdx = -1;
 let editingRecId = null;
 let deletingRecId = null;
+
+const SYN_REL_TYPES = {
+  partner: { label: '伴侶／親密關係', desc: '情感默契、生活磨合、長期承諾與家庭協作' },
+  business: { label: '商業合夥／職場搭檔', desc: '決策互補、角色分工、利益邊界與抗風險能力' },
+  family: { label: '親子／家人互動', desc: '教養溝通、世代邊界、情感支持與資源傳承' },
+  friend: { label: '朋友／重要社交', desc: '相處舒適度、價值觀共振、互助界線與長期信任' }
+};
 
 const FLOW_HOUR_SLOTS = [
   { idx: 0,  name: '早子', range: '00-01', zhi: 0,  isLateZi: false },
@@ -1729,7 +1870,15 @@ function loadLocalFallback() {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) records = parsed;
     }
+    const synRaw = localStorage.getItem('bazi_synastry_readings');
+    if (synRaw) {
+      const parsedSyn = JSON.parse(synRaw);
+      if (parsedSyn && typeof parsedSyn === 'object') synReadings = parsedSyn;
+    }
   } catch (e) {}
+}
+function persistSynastryReadings() {
+  try { localStorage.setItem('bazi_synastry_readings', JSON.stringify(synReadings)); } catch (e) {}
 }
 
 window.onCloudRecordsUpdated = function(arr) {
@@ -1741,6 +1890,7 @@ window.onCloudRecordsUpdated = function(arr) {
     if (updated) currentRec = updated;
   }
   renderHistory();
+  renderSynastry();
 };
 
 function showToast(msg) {
@@ -2291,10 +2441,12 @@ function loadRecord(rec, targetTab) {
   document.getElementById('hdSub').textContent = `${inp.gender === 'M' ? '男' : '女'} · 西曆 ${inp.y}/${inp.m}/${inp.d} ${timeTxt}${tstTag} · 農曆 ${c.lunarText}`;
 
   locateNow(false);
+  aiTargetYear = rec.readingYear || selYear || new Date().getFullYear();
   renderChart();
   renderFine();
   renderAI();
   renderNotes();
+  renderSynastry();
   renderHistory();
   if (targetTab) switchTab(targetTab);
 }
@@ -2554,6 +2706,13 @@ function selectFlowHour(hIdx) {
   renderFine();
 }
 
+function toggleFineCol(which) {
+  if (which === 'month') showFlowMonth = !showFlowMonth;
+  else if (which === 'day') showFlowDay = !showFlowDay;
+  else if (which === 'hour') showFlowHour = !showFlowHour;
+  renderFine();
+}
+
 function getCurrentFineSummary() {
   if (!currentRec) return '';
   const c = currentRec.computed;
@@ -2568,7 +2727,115 @@ function getCurrentFineSummary() {
   const curFd = fds.find(d => d.dateKey === selDayDate) || fds[0];
   const fhs = getFlowHoursForDay(curFd, c.dayGan, c.hiddenTen);
   const curFh = fhs[selHourIdx] || fhs[0];
-  return `${selDyIdx === 0 ? '小運' : '大運'}${dyGz}・${selYear}${lnGz}年・${curFm.gz}月(${curFm.jieName})・${curFd ? `${curFd.m}/${curFd.d} ${curFd.gz}日` : ''}${curFh ? `・${curFh.name}(${curFh.range}) ${curFh.gz}時` : ''}`;
+
+  const parts = [`${selDyIdx === 0 ? '小運' : '大運'}${dyGz}`, `${selYear}${lnGz}年`];
+  if (showFlowMonth && curFm) parts.push(`${curFm.gz}月(${curFm.jieName})`);
+  if (showFlowDay && curFd) parts.push(`${curFd.m}/${curFd.d} ${curFd.gz}日`);
+  if (showFlowHour && curFh) parts.push(`${curFh.name}(${curFh.range}) ${curFh.gz}時`);
+  return parts.join('・');
+}
+
+function copyFineTextChart() {
+  if (!currentRec) return;
+  const c = currentRec.computed;
+  const inp = currentRec.input;
+  const an = c.analysis;
+  const tz = inp?.tz ?? 8;
+  const ageSel = selYear - c.birthYear + 1;
+
+  // 計算當前選定的大運、流年、流月、流日、流時
+  let dyGz, dyDesc;
+  if (selDyIdx === 0) {
+    const baseIdx = c.hIdx >= 0 ? c.hIdx : c.mIdx;
+    const step = Math.max(1, ageSel);
+    dyGz = i2gz(c.forward ? baseIdx + step : baseIdx - step);
+    dyDesc = `小運 ${ageSel}歲`;
+  } else {
+    const step = c.daYun[selDyIdx - 1];
+    dyGz = step.gz;
+    dyDesc = `${step.age}歲 (${step.year}年起)`;
+  }
+  const lnGz = i2gz(((selYear - 4) % 60 + 60) % 60);
+  const flowMonths = getFlowMonthsForYear(selYear, c.dayGan, c.hiddenTen, tz);
+  const curFm = flowMonths[selMonthIdx] || flowMonths[0];
+  const flowDays = getFlowDaysForMonth(curFm, c.dayGan, c.hiddenTen, tz);
+  const curFd = flowDays.find(d => d.dateKey === selDayDate) || flowDays[0];
+  const flowHours = getFlowHoursForDay(curFd, c.dayGan, c.hiddenTen);
+  const curFh = flowHours[selHourIdx] || flowHours[0];
+
+  const activeFineCols = [
+    { label: '時柱', gz: c.four[3], meta: '' },
+    { label: '日柱', gz: c.four[2], meta: '' },
+    { label: '月柱', gz: c.four[1], meta: '' },
+    { label: '年柱', gz: c.four[0], meta: '' },
+    { label: '大運', gz: dyGz, meta: dyDesc },
+    { label: '流年', gz: lnGz, meta: `${selYear}年 (${ageSel}歲)` }
+  ];
+  if (showFlowMonth && curFm) activeFineCols.push({ label: '流月', gz: curFm.gz, meta: `${curFm.jieName} ${curFm.startMD}起` });
+  if (showFlowDay && curFd) activeFineCols.push({ label: '流日', gz: curFd.gz, meta: `${curFd.y}/${curFd.m}/${curFd.d} ${curFd.lunarShort}` });
+  if (showFlowHour && curFh) activeFineCols.push({ label: '流時', gz: curFh.gz, meta: `${curFh.name} ${curFh.range}` });
+
+  const relFine = analyzeRelations(activeFineCols.map(x => x.gz ? x.gz[0] : null), activeFineCols.map(x => x.gz ? x.gz[1] : null));
+  const timeTxt = inp.unknownHour ? '時辰不詳' : `${String(inp.h).padStart(2,'0')}:${String(inp.mi).padStart(2,'0')}`;
+  const pillarNames = ['年柱', '月柱', '日柱', '時柱'];
+
+  const lines = [
+    `【八字命盤文字資料】${currentRec.name}`,
+    `性別：${inp.gender === 'M' ? '男（元男）' : '女（元女）'}`,
+    `西曆：${inp.y}年${inp.m}月${inp.d}日 ${timeTxt}（UTC${tz >= 0 ? '+' : ''}${tz}，${inp.ziRule === '23' ? '23:00換日' : '0:00換日'}）`
+  ];
+  if (c.tstInfo) {
+    lines.push(`真太陽時：${c.tstInfo.y}年${c.tstInfo.m}月${c.tstInfo.d}日 ${String(c.tstInfo.h).padStart(2,'0')}:${String(c.tstInfo.mi).padStart(2,'0')}（經度 ${inp.lon >= 0 ? `東經${inp.lon.toFixed(2)}°` : `西經${Math.abs(inp.lon).toFixed(2)}°`}，校正 ${fmtSignedMin(c.tstInfo.totalDiffMin)}）`);
+  }
+  lines.push(`農曆：${c.lunarText}`);
+  if (currentRec.note) lines.push(`備註：${currentRec.note}`);
+
+  lines.push('', '■ 八字原局（年／月／日／時）');
+  c.four.forEach((gz, i) => {
+    if (!gz) {
+      lines.push(`${pillarNames[i]}：時辰不詳`);
+      return;
+    }
+    const hiddenStr = c.hiddenTen[gz[1]].map(x => `${x.g}(${x.ten})`).join(' ');
+    const ssStr = c.shenSha[i]?.length ? c.shenSha[i].join('、') : '無';
+    lines.push(`${pillarNames[i]}：${gz}｜主星：${c.tenG[i]}｜藏干：${hiddenStr}｜納音：${nayinOf(gzIdx(gz))}｜星運：${stageOf(c.dayGan, z2i(gz[1]))}｜自坐：${stageOf(g2i(gz[0]), z2i(gz[1]))}｜空亡：${kongWangOf(gz)}｜神煞：${ssStr}`);
+  });
+  lines.push(`四柱提示：天干(${c.rel4.gan})；地支(${c.rel4.zhi})`);
+
+  lines.push('', '■ 五行分布與強弱格局');
+  lines.push(`五行分布：${WX_LIST.map(w => `${w} ${(an.dist[w] / an.distTotal * 100).toFixed(1)}%(${an.counts[w]}顆)`).join('、')}`);
+  lines.push(`日主強弱：${an.level}（${an.deLingTxt}；${an.deDiTxt}；${an.deShiTxt}）`);
+  lines.push(`調候喜忌：${an.tiaoHou} 喜用參考：${an.xi.join('、')}；忌神參考：${an.ji.join('、')}`);
+  lines.push(`格局判定：${an.patName}（${an.patDesc}）`);
+  lines.push(`月令旺衰：${c.seasonStates.map(s => `${s.wx}${s.st}`).join('、')}`);
+
+  lines.push('', `■ 起運與八步大運（${c.forward ? '順排' : '逆排'}）`);
+  lines.push(`起運：出生後 ${c.startY}年${c.startM}月${c.startD}日 起運，每交大運年西曆 ${c.startCalMonth}月起運`);
+  lines.push(`大運：${c.daYun.map(s => `${s.age}歲(${s.year}) ${s.gz}[${s.ten}]`).join(' → ')}`);
+
+  lines.push('', `■ 當前細盤（${activeFineCols.length}柱）`);
+  activeFineCols.slice(4).forEach(col => {
+    const gz = col.gz;
+    if (!gz) return;
+    const gTen = tenGod(c.dayGan, g2i(gz[0]));
+    const zHidden = c.hiddenTen[gz[1]].map(x => `${x.g}(${x.short})`).join('');
+    lines.push(`${col.label}（${col.meta}）：${gz}｜天干十神：${gTen}｜地支藏干：${zHidden}｜星運：${stageOf(c.dayGan, z2i(gz[1]))}｜自坐：${stageOf(g2i(gz[0]), z2i(gz[1]))}｜空亡：${kongWangOf(gz)}`);
+  });
+  lines.push(`細盤${activeFineCols.length}柱提示：天干(${relFine.gan})；地支(${relFine.zhi})`);
+
+  const ta = document.createElement('textarea');
+  ta.value = lines.join('\n');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('已複製命盤與細盤文字資料');
+  } catch (e) {
+    showToast('複製失敗，請手動選取');
+  }
+  document.body.removeChild(ta);
 }
 
 function renderFine() {
@@ -2620,9 +2887,33 @@ function renderFine() {
   const ldGz = curFd ? curFd.gz : null;
   const lhGz = curFh ? curFh.gz : null;
 
-  // 九柱並列：時柱、日柱、月柱、年柱、大運、流年、流月、流日、流時
-  const nine = [c.four[3], c.four[2], c.four[1], c.four[0], dyGz, lnGz, lmGz, ldGz, lhGz];
-  const nineHeaders = ["時柱","日柱","月柱","年柱","大運","流年","流月","流日","流時"];
+  // 依使用者開關動態組裝細盤欄位（基本六柱＋可選流月／流日／流時）
+  const cols = [
+    { key: 'hour',  header: '時柱', gz: c.four[3], isDayMaster: false, subHtml: '' },
+    { key: 'day',   header: '日柱', gz: c.four[2], isDayMaster: true,  subHtml: '' },
+    { key: 'month', header: '月柱', gz: c.four[1], isDayMaster: false, subHtml: '' },
+    { key: 'year',  header: '年柱', gz: c.four[0], isDayMaster: false, subHtml: '' },
+    { key: 'dy',    header: '大運', gz: dyGz,      isDayMaster: false, subHtml: `<div class="hl-age">${dyAgeTxt}</div><div class="hl-age">${dyYearTxt}</div>` },
+    { key: 'ln',    header: '流年', gz: lnGz,      isDayMaster: false, subHtml: `<div>${ageSel}歲</div><div>${selYear}</div>` }
+  ];
+  const extraNames = [];
+  if (showFlowMonth) {
+    cols.push({ key: 'lm', header: '流月', gz: lmGz, isDayMaster: false, subHtml: `<div>${curFm.jieName}</div><div>${curFm.startMD}</div>` });
+    extraNames.push('流月');
+  }
+  if (showFlowDay) {
+    cols.push({ key: 'ld', header: '流日', gz: ldGz, isDayMaster: false, subHtml: `<div>${curFd ? `${curFd.m}/${curFd.d}` : '—'}</div><div style="font-size:8.5px;">${curFd ? curFd.lunarShort.slice(-2) : ''}</div>` });
+    extraNames.push('流日');
+  }
+  if (showFlowHour) {
+    cols.push({ key: 'lh', header: '流時', gz: lhGz, isDayMaster: false, subHtml: `<div class="hl-age">${curFh ? curFh.name : '—'}</div><div style="font-size:8.5px;">${curFh ? curFh.range : ''}</div>` });
+    extraNames.push('流時');
+  }
+
+  const colCount = cols.length;
+  const tableMinWidth = colCount <= 6 ? '100%' : (colCount === 7 ? '410px' : (colCount === 8 ? '465px' : '520px'));
+  const extraTitle = extraNames.length ? `＋${extraNames.join('＋')}` : '';
+  const subHintLabels = ['大運', '流年', ...extraNames].join('／');
 
   const flowYears = [];
   let fyStart, fyCount;
@@ -2643,33 +2934,43 @@ function renderFine() {
     });
   }
 
-  const rel9 = analyzeRelations(nine.map(x => x ? x[0] : null), nine.map(x => x ? x[1] : null));
+  const relActive = analyzeRelations(cols.map(x => x.gz ? x.gz[0] : null), cols.map(x => x.gz ? x.gz[1] : null));
 
   contentEl.innerHTML = `
     <div class="card" style="padding:6px;">
       <div class="fp-bar">
-        <span>細盤九柱（原局＋歲運流月流日流時）</span>
-        <button onclick="locateNow(true)">歲運定位 (此刻)</button>
+        <span>細盤${colCount}柱（原局＋大運＋流年${extraTitle}）</span>
+        <div class="fp-bar-actions">
+          <button onclick="locateNow(true)">歲運定位 (此刻)</button>
+        </div>
+      </div>
+
+      <!-- 顯示欄位切換與文字複製列 -->
+      <div class="fp-ctrl-bar">
+        <div class="fp-ctrl-group">
+          <span class="fp-ctrl-lbl">顯示：</span>
+          <button class="fp-toggle${showFlowMonth ? ' on' : ''}" onclick="toggleFineCol('month')">${showFlowMonth ? '✓ ' : ''}流月</button>
+          <button class="fp-toggle${showFlowDay ? ' on' : ''}" onclick="toggleFineCol('day')">${showFlowDay ? '✓ ' : ''}流日</button>
+          <button class="fp-toggle${showFlowHour ? ' on' : ''}" onclick="toggleFineCol('hour')">${showFlowHour ? '✓ ' : ''}流時</button>
+        </div>
+        <button class="fp-copy-btn" onclick="copyFineTextChart()">📋 複製文字命盤</button>
       </div>
 
       <div class="fp-scroll-wrap">
-        <table class="fp-table">
-          <tr><th class="col-lbl">項目</th>${nineHeaders.map(h => `<th>${h}</th>`).join('')}</tr>
+        <table class="fp-table" style="min-width:${tableMinWidth};">
+          <tr><th class="col-lbl">項目</th>${cols.map(col => `<th>${col.header}</th>`).join('')}</tr>
           <tr class="row-sub">
             <td class="col-lbl">時<br>序</td>
-            <td colspan="4" style="font-size:9.5px;color:#333;">點選下方大運／流年／流月／流日／流時切換</td>
-            <td><div class="hl-age">${dyAgeTxt}</div><div class="hl-age">${dyYearTxt}</div></td>
-            <td><div>${ageSel}歲</div><div>${selYear}</div></td>
-            <td><div>${curFm.jieName}</div><div>${curFm.startMD}</div></td>
-            <td><div>${curFd ? `${curFd.m}/${curFd.d}` : '—'}</div><div style="font-size:8.5px;">${curFd ? curFd.lunarShort.slice(-2) : ''}</div></td>
-            <td><div class="hl-age">${curFh ? curFh.name : '—'}</div><div style="font-size:8.5px;">${curFh ? curFh.range : ''}</div></td>
+            <td colspan="4" style="font-size:9.5px;color:#333;">點選下方${subHintLabels}切換</td>
+            ${cols.slice(4).map(col => `<td>${col.subHtml}</td>`).join('')}
           </tr>
           <tr class="row-gan">
             <td class="col-lbl">天干</td>
-            ${nine.map((gz, i) => {
+            ${cols.map(col => {
+              const gz = col.gz;
               if (!gz) return `<td><div class="gz-cell"><span class="gz-big" style="color:#999;">—</span></div></td>`;
               const g = gz[0];
-              const sideHtml = (i === 1)
+              const sideHtml = col.isDayMaster
                 ? `<div class="gz-side"><span class="ym">${c.yuanLabel[0]}</span><span class="ym">${c.yuanLabel[1]}</span></div>`
                 : `<div class="gz-side"><span>${tenShort(c.dayGan, g2i(g))}</span></div>`;
               return `<td><div class="gz-cell"><span class="gz-big wx-${GAN_WX[g2i(g)]}">${g}</span>${sideHtml}</div></td>`;
@@ -2677,16 +2978,17 @@ function renderFine() {
           </tr>
           <tr class="row-zhi">
             <td class="col-lbl">地支</td>
-            ${nine.map(gz => {
+            ${cols.map(col => {
+              const gz = col.gz;
               if (!gz) return `<td><div class="gz-cell"><span class="gz-big" style="color:#777;">—</span></div></td>`;
               const z = gz[1];
               const tgs = c.hiddenTen[z].map(x => `<span>${x.short}</span>`).join('');
               return `<td><div class="gz-cell"><span class="gz-big wx-${ZHI_WX[z2i(z)]}">${z}</span><div class="gz-side">${tgs}</div></div></td>`;
             }).join('')}
           </tr>
-          <tr class="row-meta"><td class="col-lbl">星運</td>${nine.map(gz => `<td>${gz ? stageOf(c.dayGan, z2i(gz[1])) : '—'}</td>`).join('')}</tr>
-          <tr class="row-meta2"><td class="col-lbl">自坐</td>${nine.map(gz => `<td>${gz ? stageOf(g2i(gz[0]), z2i(gz[1])) : '—'}</td>`).join('')}</tr>
-          <tr class="row-meta3"><td class="col-lbl">空亡</td>${nine.map(gz => `<td>${gz ? kongWangOf(gz) : '—'}</td>`).join('')}</tr>
+          <tr class="row-meta"><td class="col-lbl">星運</td>${cols.map(col => `<td>${col.gz ? stageOf(c.dayGan, z2i(col.gz[1])) : '—'}</td>`).join('')}</tr>
+          <tr class="row-meta2"><td class="col-lbl">自坐</td>${cols.map(col => `<td>${col.gz ? stageOf(g2i(col.gz[0]), z2i(col.gz[1])) : '—'}</td>`).join('')}</tr>
+          <tr class="row-meta3"><td class="col-lbl">空亡</td>${cols.map(col => `<td>${col.gz ? kongWangOf(col.gz) : '—'}</td>`).join('')}</tr>
         </table>
       </div>
 
@@ -2716,7 +3018,7 @@ function renderFine() {
 
       <!-- 流年橫列 -->
       <div class="fp-bar" style="border-radius:0;background:#555762;">
-        <span>點選流年切換九柱與流月</span>
+        <span>點選流年切換上方細盤</span>
         <span>流年 (${flowYears[0].year}–${flowYears[flowYears.length - 1].year})</span>
       </div>
       <div class="strip-wrap">
@@ -2733,9 +3035,10 @@ function renderFine() {
         </div>
       </div>
 
-      <!-- 流月橫列（可點選切換九柱流月與下方流日） -->
+      ${showFlowMonth ? `
+      <!-- 流月橫列 -->
       <div class="fp-bar" style="border-radius:0;background:#5d606c;">
-        <span>點選流月切換九柱與流日（依節氣起算）</span>
+        <span>點選流月切換細盤（依節氣起算）</span>
         <span>${selYear}年 十二流月</span>
       </div>
       <div class="strip-wrap">
@@ -2750,11 +3053,12 @@ function renderFine() {
             </div>
           </div>`).join('')}
         </div>
-      </div>
+      </div>` : ''}
 
-      <!-- 流日橫列（可點選切換九柱流日與下方流時） -->
+      ${showFlowDay ? `
+      <!-- 流日橫列 -->
       <div class="fp-bar" style="border-radius:0;background:#686b78;">
-        <span>點選流日切換九柱與流時（${curFm.jieName}起 ${flowDays.length}日）</span>
+        <span>點選流日切換細盤（${curFm.gz}月 ${curFm.jieName}起 ${flowDays.length}日）</span>
         <span>${curFd ? `已選 ${curFd.y}/${curFd.m}/${curFd.d}（${curFd.lunarShort}）` : ''}</span>
       </div>
       <div class="strip-wrap">
@@ -2769,11 +3073,12 @@ function renderFine() {
             </div>
           </div>`).join('')}
         </div>
-      </div>
+      </div>` : ''}
 
-      <!-- 流時橫列（新增：早子00-01 至 晚子23-24 共 13 時段） -->
+      ${showFlowHour ? `
+      <!-- 流時橫列 -->
       <div class="fp-bar" style="border-radius:0;background:#727584;">
-        <span>點選流時切換九柱（早子至亥採當日五鼠遁，晚子採次日日干）</span>
+        <span>點選流時切換細盤（${curFd ? `${curFd.m}/${curFd.d} ${curFd.gz}日` : ''}，晚子採次日五鼠遁）</span>
         <span>${curFh ? `${curFh.name} ${curFh.range}` : ''}</span>
       </div>
       <div class="strip-wrap">
@@ -2788,16 +3093,16 @@ function renderFine() {
             </div>
           </div>`).join('')}
         </div>
-      </div>
+      </div>` : ''}
 
       <div class="wx-state">
         ${c.seasonStates.map(s => `<span class="wx-${s.wx}">${s.wx}${s.st}</span>`).join('')}
       </div>
 
       <div class="tip-box" style="border-top:none;">
-        <div class="tip-head">【細盤九柱提示】（原局＋大運＋流年＋流月＋流日＋流時）</div>
-        <div class="tip-row"><div class="tip-k">天干</div><div class="tip-v">${rel9.gan}</div></div>
-        <div class="tip-row"><div class="tip-k">地支</div><div class="tip-v">${rel9.zhi}</div></div>
+        <div class="tip-head">【細盤${colCount}柱提示】（原局＋大運＋流年${extraTitle}）</div>
+        <div class="tip-row"><div class="tip-k">天干</div><div class="tip-v">${relActive.gan}</div></div>
+        <div class="tip-row"><div class="tip-k">地支</div><div class="tip-v">${relActive.zhi}</div></div>
       </div>
     </div>
   `;
@@ -2859,6 +3164,26 @@ function renderAI() {
   emptyEl.style.display = 'none';
   wrapEl.style.display = 'block';
 
+  const c = currentRec.computed;
+  const minY = c.birthYear;
+  const maxY = c.birthYear + 100;
+  if (!aiTargetYear || aiTargetYear < minY || aiTargetYear > maxY) {
+    aiTargetYear = Math.max(minY, Math.min(maxY, new Date().getFullYear()));
+  }
+
+  // 建立解盤年份下拉選單（涵蓋出生年至 101 歲）
+  const selEl = document.getElementById('selAiYear');
+  if (selEl) {
+    let opts = '';
+    for (let y = minY; y <= maxY; y++) {
+      const gz = i2gz(((y - 4) % 60 + 60) % 60);
+      const age = y - c.birthYear + 1;
+      opts += `<option value="${y}"${y === aiTargetYear ? ' selected' : ''}>${y}年（${age}歲 · ${gz}）</option>`;
+    }
+    selEl.innerHTML = opts;
+  }
+  updateAiYearMeta();
+
   const btnCopy = document.getElementById('btnCopyAi');
   const btnGen = document.getElementById('btnGenAi');
   const timeLbl = document.getElementById('aiTimeLbl');
@@ -2866,15 +3191,80 @@ function renderAI() {
 
   if (currentRec.reading) {
     btnCopy.style.display = 'inline-block';
-    btnGen.textContent = '🔄 重新生成';
-    timeLbl.textContent = currentRec.readingAt ? new Date(currentRec.readingAt).toLocaleString('zh-Hant') : '';
+    btnGen.textContent = `🔄 重新生成 (${aiTargetYear}年)`;
+    const yrTag = currentRec.readingYear ? `針對 ${currentRec.readingYear} 年 · ` : '';
+    timeLbl.textContent = yrTag + (currentRec.readingAt ? new Date(currentRec.readingAt).toLocaleString('zh-Hant') : '');
     outEl.innerHTML = renderMarkdown(currentRec.reading);
   } else {
     btnCopy.style.display = 'none';
-    btnGen.textContent = '✨ 生成戰略解盤';
+    btnGen.textContent = `✨ 生成 ${aiTargetYear} 年戰略解盤`;
     timeLbl.textContent = '';
-    outEl.innerHTML = `<div style="padding:18px 8px;text-align:center;color:#7a818f;font-size:13px;">點擊上方「✨ 生成戰略解盤」，即可依照精確排盤數據產出五大維度現代人生戰略分析並自動存入記錄。</div>`;
+    outEl.innerHTML = `<div style="padding:18px 8px;text-align:center;color:#7a818f;font-size:13px;">請先於上方選擇欲重點解析的「解盤流年年份」，再點擊「✨ 生成戰略解盤」，系統將自動帶入該年對應大運與流年干支。</div>`;
   }
+}
+
+function getDaYunForYear(c, targetYear) {
+  const age = targetYear - c.birthYear + 1;
+  if (targetYear < c.firstDaYunYear || !c.daYun || !c.daYun.length) {
+    const baseIdx = c.hIdx >= 0 ? c.hIdx : c.mIdx;
+    const step = Math.max(1, age);
+    const gz = i2gz(c.forward ? baseIdx + step : baseIdx - step);
+    const tg = tenGod(c.dayGan, g2i(gz[0]));
+    return { isXiaoYun: true, age, year: targetYear, gz, ten: tg, label: `小運 ${gz}（${tg}）` };
+  }
+  const idx = Math.floor((targetYear - c.firstDaYunYear) / 10);
+  const clamped = Math.max(0, Math.min(c.daYun.length - 1, idx));
+  const dy = c.daYun[clamped];
+  return { isXiaoYun: false, age: dy.age, year: dy.year, gz: dy.gz, ten: dy.ten, label: `${dy.age}歲(${dy.year}年起) ${dy.gz}（${dy.ten}）` };
+}
+
+function updateAiYearMeta() {
+  if (!currentRec) return;
+  const c = currentRec.computed;
+  const dy = getDaYunForYear(c, aiTargetYear);
+  const lnGz = i2gz(((aiTargetYear - 4) % 60 + 60) % 60);
+  const lnTen = tenGod(c.dayGan, g2i(lnGz[0]));
+  const age = aiTargetYear - c.birthYear + 1;
+  const metaEl = document.getElementById('aiYearMeta');
+  if (metaEl) {
+    metaEl.innerHTML = `選定焦點：${aiTargetYear}年（虛歲 ${age} 歲）｜流年 <span class="wx-${GAN_WX[g2i(lnGz[0])]}">${lnGz[0]}</span><span class="wx-${ZHI_WX[z2i(lnGz[1])]}">${lnGz[1]}</span>（${lnTen}）｜對應大運：${dy.label}`;
+  }
+  const nowY = new Date().getFullYear();
+  document.getElementById('qYrPrev')?.classList.toggle('active', aiTargetYear === nowY - 1);
+  document.getElementById('qYrCur')?.classList.toggle('active', aiTargetYear === nowY);
+  document.getElementById('qYrNext')?.classList.toggle('active', aiTargetYear === nowY + 1);
+  const btnGen = document.getElementById('btnGenAi');
+  if (btnGen && !btnGen.disabled) {
+    btnGen.textContent = currentRec.reading ? `🔄 重新生成 (${aiTargetYear}年)` : `✨ 生成 ${aiTargetYear} 年戰略解盤`;
+  }
+}
+
+function onAiYearChange() {
+  const val = parseInt(document.getElementById('selAiYear')?.value, 10);
+  if (!isNaN(val)) {
+    aiTargetYear = val;
+    updateAiYearMeta();
+  }
+}
+
+function setAiQuickYear(offset) {
+  if (!currentRec) return;
+  const c = currentRec.computed;
+  const y = new Date().getFullYear() + offset;
+  aiTargetYear = Math.max(c.birthYear, Math.min(c.birthYear + 100, y));
+  const selEl = document.getElementById('selAiYear');
+  if (selEl) selEl.value = String(aiTargetYear);
+  updateAiYearMeta();
+}
+
+function syncAiYearFromFine() {
+  if (!currentRec) return;
+  const c = currentRec.computed;
+  aiTargetYear = Math.max(c.birthYear, Math.min(c.birthYear + 100, selYear));
+  const selEl = document.getElementById('selAiYear');
+  if (selEl) selEl.value = String(aiTargetYear);
+  updateAiYearMeta();
+  showToast(`已同步細盤流年：${aiTargetYear}年`);
 }
 
 async function fetchGeminiWithBackoff(payload) {
@@ -2933,14 +3323,16 @@ async function fetchGeminiWithBackoff(payload) {
 }
 
 /* 內建離線戰略解盤引擎（無網路或未設定本機金鑰時的備援方案） */
-function buildOfflineStrategyReading(rec) {
+function buildOfflineStrategyReading(rec, targetYear) {
   const c = rec.computed;
   const an = c.analysis;
   const dw = GAN_WX[c.dayGan];
   const dayG = GAN[c.dayGan];
-  const curDy = selDyIdx === 0 ? null : c.daYun[selDyIdx - 1];
-  const curLnGz = i2gz(((selYear - 4) % 60 + 60) % 60);
+  const yr = targetYear || aiTargetYear || new Date().getFullYear();
+  const dyInfo = getDaYunForYear(c, yr);
+  const curLnGz = i2gz(((yr - 4) % 60 + 60) % 60);
   const curLnTen = tenGod(c.dayGan, g2i(curLnGz[0]));
+  const age = yr - c.birthYear + 1;
 
   const traitByDayGan = {
     甲: '具備直率開創與向上生長的結構特質，重視原則與長期價值，習慣先確立目標再推進。',
@@ -2980,8 +3372,8 @@ function buildOfflineStrategyReading(rec) {
 - **關係優化建議**：將潛在的「合沖刑害」訊號轉譯為溝通課題——當意見出現摩擦時，先釐清雙方對資源分配與責任邊界的期待，用「共識協議」取代「默契猜測」，能顯著降低關係內耗。
 
 ## 4. 時代週期與大運流年節奏（宜／忌）
-- **當前大運（${curDy ? `${curDy.age}歲起 ${curDy.gz} · ${curDy.ten}` : '小運階段'}）**：每十年一個氣候週期，當前運程主軸落在「${curDy ? curDy.ten : '奠基期'}」，重點在於配合該階段的主題進行能力升級與佈局。
-- **焦點流年（${selYear}年 ${curLnGz} · ${curLnTen}）**：
+- **對應大運（${dyInfo.label}）**：每十年一個氣候週期，該階段運程主軸落在「${dyInfo.ten}」，重點在於配合此主題進行能力升級與長期佈局。
+- **焦點流年（${yr}年 · 虛歲 ${age} 歲 · ${curLnGz} · ${curLnTen}）**：
   - **宜**：順應「${curLnTen}」年度主題，優先推進與喜用五行（${an.xi.join('、')}）相契合的計畫，做好季度複盤與關鍵人脈維護。
   - **忌**：在資訊不足時做高槓桿單一押注，或忽略身體與情緒的疲勞訊號。
 
@@ -2997,20 +3389,26 @@ function buildOfflineStrategyReading(rec) {
 
 function generateOfflineReading() {
   if (!currentRec) return;
-  currentRec.reading = buildOfflineStrategyReading(currentRec);
+  currentRec.reading = buildOfflineStrategyReading(currentRec, aiTargetYear);
+  currentRec.readingYear = aiTargetYear;
   currentRec.readingAt = Date.now();
   currentRec.updatedAt = Date.now();
   persistLocalFallback();
   window.saveRecordToCloud?.(currentRec);
   renderAI();
   renderHistory();
-  showToast('已使用內建離線戰略引擎生成並存入記錄');
+  showToast(`已生成 ${aiTargetYear} 年離線戰略解盤並存入記錄`);
 }
 
 async function generateAIReading() {
   if (!currentRec) return;
   const c = currentRec.computed;
   const an = c.analysis;
+  const targetY = aiTargetYear || new Date().getFullYear();
+  const dyInfo = getDaYunForYear(c, targetY);
+  const curLnGz = i2gz(((targetY - 4) % 60 + 60) % 60);
+  const curLnTen = tenGod(c.dayGan, g2i(curLnGz[0]));
+  const ageAtY = targetY - c.birthYear + 1;
   const loadingEl = document.getElementById('aiLoading');
   const outEl = document.getElementById('aiOutput');
   const btnGen = document.getElementById('btnGenAi');
@@ -3034,10 +3432,8 @@ async function generateAIReading() {
 （第五維度需具體涵蓋：環境、色彩、社交、作息、決策五項建議）`;
 
   const dyListTxt = c.daYun.map(s => `${s.age}歲(${s.year}年起) ${s.gz}(${s.ten})`).join('、');
-  const curDyTxt = selDyIdx === 0 ? '小運階段' : `${c.daYun[selDyIdx - 1].age}歲(${c.daYun[selDyIdx - 1].year}年) ${c.daYun[selDyIdx - 1].gz}`;
-  const curLnGz = i2gz(((selYear - 4) % 60 + 60) % 60);
 
-  const userQuery = `請為以下命盤撰寫現代人生戰略解盤報告：
+  const userQuery = `請為以下命盤撰寫現代人生戰略解盤報告，並在第 4 維度重點剖析使用者指定的「${targetY}年」大運與流年節奏：
 - 性別：${currentRec.input.gender === 'M' ? '男（元男）' : '女（元女）'}
 - 時辰狀態：${c.unknownHour ? '時辰不詳（僅論年月日三柱，請勿編造時柱）' : '四柱完整'}
 - 四柱干支（嚴禁篡改）：年柱 ${c.four[0]}（${c.tenG[0]}）、月柱 ${c.four[1]}（${c.tenG[1]}）、日柱 ${c.four[2]}（日主）、時柱 ${c.four[3] || '不詳'}（${c.tenG[3]}）
@@ -3049,7 +3445,7 @@ async function generateAIReading() {
 - 格局：${an.patName}（${an.patDesc}）
 - 起運：出生後 ${c.startY}年${c.startM}月${c.startD}日 起運（${c.forward ? '順排' : '逆排'}）
 - 八步大運：${dyListTxt}
-- 當前關注歲運：大運 ${curDyTxt}；流年 ${selYear}年 ${curLnGz}（虛歲 ${selYear - c.birthYear + 1} 歲）`;
+- 使用者指定解盤年份：${targetY}年（虛歲 ${ageAtY} 歲），流年 ${curLnGz}（${curLnTen}），對應大運：${dyInfo.label}`;
 
   try {
     const text = await fetchGeminiWithBackoff({
@@ -3057,13 +3453,14 @@ async function generateAIReading() {
       systemInstruction: { parts: [{ text: systemPrompt }] }
     });
     currentRec.reading = text;
+    currentRec.readingYear = targetY;
     currentRec.readingAt = Date.now();
     currentRec.updatedAt = Date.now();
     persistLocalFallback();
     window.saveRecordToCloud?.(currentRec);
     renderAI();
     renderHistory();
-    showToast('解盤完成並已存入記錄');
+    showToast(`${targetY} 年解盤完成並已存入記錄`);
   } catch (e) {
     const errMsg = e?.message || '網路連線或服務異常';
     const isAuthIssue = e?.status === 400 || e?.status === 401 || e?.status === 403;
@@ -3089,8 +3486,9 @@ async function generateAIReading() {
 
 function copyAIReading() {
   if (!currentRec || !currentRec.reading) return;
+  const yrTxt = currentRec.readingYear ? ` (${currentRec.readingYear}年)` : '';
   const ta = document.createElement('textarea');
-  ta.value = `【${currentRec.name} · 現代人生戰略解盤】\n\n` + currentRec.reading;
+  ta.value = `【${currentRec.name} · 現代人生戰略解盤${yrTxt}】\n\n` + currentRec.reading;
   ta.style.position = 'fixed';
   ta.style.opacity = '0';
   document.body.appendChild(ta);
@@ -3100,6 +3498,529 @@ function copyAIReading() {
     showToast('已複製解盤全文');
   } catch (e) {
     showToast('複製失敗，請手動選取文字');
+  }
+  document.body.removeChild(ta);
+}
+
+/* ============================================================================
+   雙人合盤分析引擎與介面渲染（結構量化對照 ＋ 現代關係戰略 AI／離線解盤）
+   ============================================================================ */
+function describePairGan(gA, gB) {
+  if (!gA || !gB) return '時辰未定';
+  const hePairs = [["甲","己","五合化土"],["乙","庚","五合化金"],["丙","辛","五合化水"],["丁","壬","五合化木"],["戊","癸","五合化火"]];
+  for (const [x, y, txt] of hePairs) {
+    if ((gA === x && gB === y) || (gA === y && gB === x)) return `${gA}${gB}${txt}（強磁場相吸）`;
+  }
+  const chongPairs = [["甲","庚"],["乙","辛"],["丙","壬"],["丁","癸"]];
+  for (const [x, y] of chongPairs) {
+    if ((gA === x && gB === y) || (gA === y && gB === x)) return `${gA}${gB}相沖（觀點張力高）`;
+  }
+  const wA = GAN_WX[g2i(gA)], wB = GAN_WX[g2i(gB)];
+  if (gA === gB) return `同干比肩（步調一致）`;
+  if (wA === wB) return `同五行比和（思維相近）`;
+  if (GEN[wA] === wB) return `${wA}生${wB}（甲方滋養乙方）`;
+  if (GEN[wB] === wA) return `${wB}生${wA}（乙方滋養甲方）`;
+  if (KE[wA] === wB) return `${wA}剋${wB}（甲方主導制約）`;
+  if (KE[wB] === wA) return `${wB}剋${wA}（乙方主導制約）`;
+  return '平和互動';
+}
+
+function describePairZhi(zA, zB) {
+  if (!zA || !zB) return { tags: ['時辰未定'], scoreDelta: 0 };
+  const tags = [];
+  let scoreDelta = 0;
+  if (zA === zB) {
+    tags.push(`${zA}${zB}伏吟同支（頻率高度重疊）`);
+    scoreDelta += 4;
+  }
+  const liuHe = [["子","丑","六合土"],["寅","亥","六合木"],["卯","戌","六合火"],["辰","酉","六合金"],["巳","申","六合水"],["午","未","六合火"]];
+  liuHe.forEach(([x, y, t]) => {
+    if ((zA === x && zB === y) || (zA === y && zB === x)) { tags.push(`${zA}${zB}${t}`); scoreDelta += 14; }
+  });
+  const sanHe = [["申","子","辰","水"],["寅","午","戌","火"],["巳","酉","丑","金"],["亥","卯","未","木"]];
+  sanHe.forEach(([a, b, c, wx]) => {
+    const pair = [zA, zB];
+    if (zA !== zB && [a, b, c].includes(zA) && [a, b, c].includes(zB)) {
+      tags.push(`${zA}${zB}合${wx}局`);
+      scoreDelta += 10;
+    }
+  });
+  const chong = [["子","午"],["丑","未"],["寅","申"],["卯","酉"],["辰","戌"],["巳","亥"]];
+  chong.forEach(([x, y]) => {
+    if ((zA === x && zB === y) || (zA === y && zB === x)) { tags.push(`${zA}${zB}六沖`); scoreDelta -= 12; }
+  });
+  if ((zA === "子" && zB === "卯") || (zA === "卯" && zB === "子")) { tags.push('子卯相刑'); scoreDelta -= 8; }
+  const xingPairs = [["寅","巳"],["巳","申"],["寅","申"],["丑","戌"],["戌","未"],["丑","未"]];
+  xingPairs.forEach(([x, y]) => {
+    if ((zA === x && zB === y) || (zA === y && zB === x)) { tags.push(`${zA}${zB}相刑`); scoreDelta -= 6; }
+  });
+  if (zA === zB && ["辰","午","酉","亥"].includes(zA)) { tags.push(`${zA}${zB}自刑`); scoreDelta -= 5; }
+  const hai = [["子","未"],["丑","午"],["寅","巳"],["卯","辰"],["申","亥"],["酉","戌"]];
+  hai.forEach(([x, y]) => {
+    if ((zA === x && zB === y) || (zA === y && zB === x)) { tags.push(`${zA}${zB}相害`); scoreDelta -= 7; }
+  });
+  const po = [["子","酉"],["卯","午"],["辰","丑"],["戌","未"],["寅","亥"],["巳","申"]];
+  po.forEach(([x, y]) => {
+    if ((zA === x && zB === y) || (zA === y && zB === x)) { tags.push(`${zA}${zB}相破`); scoreDelta -= 4; }
+  });
+  if (!tags.length) tags.push('平和無沖');
+  return { tags, scoreDelta };
+}
+
+function computeSynastry(recA, recB, year) {
+  const cA = recA.computed, cB = recB.computed;
+  const anA = cA.analysis, anB = cB.analysis;
+
+  // 1. 日主互動與互為十神
+  const dayGanRel = describePairGan(cA.four[2][0], cB.four[2][0]);
+  const aInB = tenGod(cB.dayGan, cA.dayGan); // A對B而言的十神
+  const bInA = tenGod(cA.dayGan, cB.dayGan); // B對A而言的十神
+  const dayZhiRel = describePairZhi(cA.four[2][1], cB.four[2][1]);
+
+  // 2. 逐柱互動（年、月、日、時）
+  const pillarNames = ['年柱（背景三觀）', '月柱（生活價值）', '日柱（核心內心）', '時柱（目標未來）'];
+  const pillarComparisons = [0, 1, 2, 3].map(i => {
+    const gzA = cA.four[i], gzB = cB.four[i];
+    const gRel = (gzA && gzB) ? describePairGan(gzA[0], gzB[0]) : '任一方時辰不詳';
+    const zRel = (gzA && gzB) ? describePairZhi(gzA[1], gzB[1]) : { tags: ['任一方時辰不詳'], scoreDelta: 0 };
+    return { idx: i, name: pillarNames[i], gzA, gzB, gRel, zTags: zRel.tags, zDelta: zRel.scoreDelta };
+  });
+
+  // 3. 五行雙向互補
+  const sortedWxA = [...WX_LIST].sort((x, y) => anA.dist[y] - anA.dist[x]);
+  const sortedWxB = [...WX_LIST].sort((x, y) => anB.dist[y] - anB.dist[x]);
+  const strongA = sortedWxA.slice(0, 2);
+  const strongB = sortedWxB.slice(0, 2);
+  const aHelpsB = strongA.filter(w => anB.xi.includes(w));
+  const bHelpsA = strongB.filter(w => anA.xi.includes(w));
+
+  // 季節調候互補
+  const coldZ = ["亥","子","丑"], hotZ = ["巳","午","未"];
+  const mA = cA.four[1][1], mB = cB.four[1][1];
+  const climateComp = (coldZ.includes(mA) && hotZ.includes(mB)) || (hotZ.includes(mA) && coldZ.includes(mB));
+
+  let wxCompSummary = '';
+  if (aHelpsB.length && bHelpsA.length) {
+    wxCompSummary = `雙向互補佳：${recA.name}強勢的「${aHelpsB.join('、')}」補益${recB.name}喜用，而${recB.name}強勢的「${bHelpsA.join('、')}」也回補${recA.name}所需。`;
+  } else if (aHelpsB.length) {
+    wxCompSummary = `單向滋養：${recA.name}的「${aHelpsB.join('、')}」能明顯支持${recB.name}，建議建立雙向回饋機制以避免付出失衡。`;
+  } else if (bHelpsA.length) {
+    wxCompSummary = `單向滋養：${recB.name}的「${bHelpsA.join('、')}」能明顯支持${recA.name}，建議多肯定對方貢獻以維持平衡。`;
+  } else {
+    wxCompSummary = `五行同頻型：雙方強項結構相近，默契易懂，但遇到盲區時建議引入外部第三方的「${[...new Set([...anA.xi.slice(0,1), ...anB.xi.slice(0,1)])].join('、')}」資源輔助。`;
+  }
+  if (climateComp) wxCompSummary += ' 另雙方生月一寒一暖，具備極佳的「季節調候互補」效應。';
+
+  // 4. 跨盤神煞互映（互為貴人／文昌／桃花／祿神）
+  const tianYiMap = { 甲:["丑","未"],戊:["丑","未"],庚:["丑","未"], 乙:["子","申"],己:["子","申"], 丙:["亥","酉"],丁:["亥","酉"], 壬:["卯","巳"],癸:["卯","巳"], 辛:["寅","午"] };
+  const wenChangMap = { 甲:"巳",乙:"午",丙:"申",丁:"酉",戊:"申",己:"酉",庚:"亥",辛:"子",壬:"寅",癸:"卯" };
+  const luMap = { 甲:"寅",乙:"卯",丙:"巳",丁:"午",戊:"巳",己:"午",庚:"申",辛:"酉",壬:"亥",癸:"子" };
+  const zhisA = cA.four.filter(Boolean).map(x => x[1]);
+  const zhisB = cB.four.filter(Boolean).map(x => x[1]);
+  const gA = GAN[cA.dayGan], gB = GAN[cB.dayGan];
+  const mutualStars = [];
+  if (zhisB.some(z => tianYiMap[gA]?.includes(z))) mutualStars.push(`${recB.name}帶有${recA.name}的「天乙貴人」`);
+  if (zhisA.some(z => tianYiMap[gB]?.includes(z))) mutualStars.push(`${recA.name}帶有${recB.name}的「天乙貴人」`);
+  if (zhisB.includes(luMap[gA])) mutualStars.push(`${recB.name}地支見${recA.name}的「祿神」（資源加持）`);
+  if (zhisA.includes(luMap[gB])) mutualStars.push(`${recA.name}地支見${recB.name}的「祿神」（資源加持）`);
+  if (zhisB.includes(wenChangMap[gA]) || zhisA.includes(wenChangMap[gB])) mutualStars.push('雙方互見「文昌貴人」（溝通學習啟發佳）');
+
+  // 5. 指定年份流年同步檢核
+  const lnGz = i2gz(((year - 4) % 60 + 60) % 60);
+  const dyA = getDaYunForYear(cA, year);
+  const dyB = getDaYunForYear(cB, year);
+  const lnWxG = GAN_WX[g2i(lnGz[0])], lnWxZ = ZHI_WX[z2i(lnGz[1])];
+  const lnHitsA = anA.xi.includes(lnWxG) || anA.xi.includes(lnWxZ);
+  const lnHitsB = anB.xi.includes(lnWxG) || anB.xi.includes(lnWxZ);
+
+  // 6. 四維度客觀契合指標 (基準 68–95 區間，反映互補與磨合張力)
+  const clamp = v => Math.max(45, Math.min(98, Math.round(v)));
+  const scoreWx = clamp(66 + aHelpsB.length * 10 + bHelpsA.length * 10 + (climateComp ? 8 : 0));
+  const dayGanBonus = dayGanRel.includes('五合') ? 16 : (dayGanRel.includes('滋養') ? 10 : (dayGanRel.includes('相沖') ? -8 : 4));
+  const scoreCore = clamp(72 + dayGanBonus + dayZhiRel.scoreDelta);
+  const scorePace = clamp(74 + pillarComparisons[1].zDelta + Math.round(pillarComparisons[0].zDelta * 0.5));
+  const scoreCoop = clamp(70 + mutualStars.length * 6 + (lnHitsA && lnHitsB ? 8 : 2));
+  const scoreTotal = Math.round((scoreWx * 0.3 + scoreCore * 0.35 + scorePace * 0.2 + scoreCoop * 0.15));
+
+  return {
+    dayGanRel, aInB, bInA, dayZhiRel,
+    pillarComparisons,
+    strongA, strongB, aHelpsB, bHelpsA, climateComp, wxCompSummary,
+    mutualStars,
+    year, lnGz, dyA, dyB, lnHitsA, lnHitsB,
+    scores: { wx: scoreWx, core: scoreCore, pace: scorePace, coop: scoreCoop, total: scoreTotal }
+  };
+}
+
+function getSynReadingKey(idA, idB, relType, year) {
+  return `${idA}__${idB}__${relType}__${year}`;
+}
+
+function renderSynastry() {
+  const wrap = document.getElementById('synContent');
+  if (!wrap) return;
+
+  if (records.length < 2) {
+    wrap.innerHTML = `
+      <div class="card" style="text-align:center;padding:28px 14px;">
+        <div style="font-size:15px;font-weight:800;margin-bottom:6px;color:#1f2329;">雙人合盤分析</div>
+        <div style="font-size:13px;color:#646a73;line-height:1.6;margin-bottom:14px;">
+          合盤需要至少 <strong>2 筆</strong> 已儲存的八字記錄（目前已有 ${records.length} 筆）。<br>請先到「排盤」建立第二個人的命盤，即可立刻進行雙人合盤對照與關係戰略解盤。
+        </div>
+        <button class="btn-primary" style="width:auto;padding:9px 18px;font-size:13px;" onclick="switchTab('input')">＋ 前往排盤新增第二人</button>
+      </div>`;
+    return;
+  }
+
+  // 確保選定的 A、B 兩筆記錄有效且預設不同
+  if (!records.some(r => r.id === synAId)) {
+    synAId = (currentRec && records.some(r => r.id === currentRec.id)) ? currentRec.id : records[0].id;
+  }
+  if (!records.some(r => r.id === synBId) || synBId === synAId) {
+    const other = records.find(r => r.id !== synAId);
+    synBId = other ? other.id : records[0].id;
+  }
+
+  const recA = records.find(r => r.id === synAId);
+  const recB = records.find(r => r.id === synBId);
+  const syn = computeSynastry(recA, recB, synYear);
+  const cA = recA.computed, cB = recB.computed;
+  const relInfo = SYN_REL_TYPES[synRelType] || SYN_REL_TYPES.partner;
+  const cacheKey = getSynReadingKey(recA.id, recB.id, synRelType, synYear);
+  const savedReading = synReadings[cacheKey];
+
+  const nowY = new Date().getFullYear();
+  let synYearOpts = '';
+  for (let y = nowY - 10; y <= nowY + 20; y++) {
+    const gz = i2gz(((y - 4) % 60 + 60) % 60);
+    synYearOpts += `<option value="${y}"${y === synYear ? ' selected' : ''}>${y}年 (${gz})</option>`;
+  }
+
+  const renderMiniGz = gz => gz
+    ? `<span class="syn-gz"><span class="wx-${GAN_WX[g2i(gz[0])]}">${gz[0]}</span><span class="wx-${ZHI_WX[z2i(gz[1])]}">${gz[1]}</span></span>`
+    : `<span class="syn-gz" style="color:#999;">—</span>`;
+
+  wrap.innerHTML = `
+    <div class="card">
+      <div class="sec-title">
+        <span>選擇合盤兩人與關係類型</span>
+        <button class="btn-secondary" style="padding:4px 9px;font-size:11px;" onclick="copySynastryText()">📋 複製合盤資料</button>
+      </div>
+
+      <div class="syn-pair-grid">
+        <div>
+          <label class="form-label">甲方（人物 A）</label>
+          <select class="sel-inp" id="selSynA" onchange="onSynSelectChange()" style="padding:7px 6px;font-size:13px;">
+            ${records.map(r => `<option value="${r.id}"${r.id === synAId ? ' selected' : ''}>${escapeHtml(r.name)}（${r.input.gender === 'M' ? '男' : '女'}·${r.computed.four[2]}日）</option>`).join('')}
+          </select>
+        </div>
+        <button class="syn-swap-btn" onclick="swapSynastryPair()" title="互換甲乙雙方">⇄</button>
+        <div>
+          <label class="form-label">乙方（人物 B）</label>
+          <select class="sel-inp" id="selSynB" onchange="onSynSelectChange()" style="padding:7px 6px;font-size:13px;">
+            ${records.map(r => `<option value="${r.id}"${r.id === synBId ? ' selected' : ''}>${escapeHtml(r.name)}（${r.input.gender === 'M' ? '男' : '女'}·${r.computed.four[2]}日）</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="input-row" style="margin-top:8px;">
+        <div style="flex:1.4;min-width:140px;">
+          <label class="form-label">關係情境</label>
+          <select class="sel-inp" id="selSynRel" onchange="onSynSelectChange()" style="padding:7px 8px;font-size:13px;">
+            ${Object.entries(SYN_REL_TYPES).map(([k, v]) => `<option value="${k}"${k === synRelType ? ' selected' : ''}>${v.label}</option>`).join('')}
+          </select>
+        </div>
+        <div style="flex:1;min-width:110px;">
+          <label class="form-label">合盤流年年份</label>
+          <select class="sel-inp" id="selSynYear" onchange="onSynSelectChange()" style="padding:7px 8px;font-size:13px;">
+            ${synYearOpts}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 雙人四柱並列對照 -->
+    <div class="card" style="padding:8px;">
+      <div class="sec-title">雙人四柱並列對照</div>
+      <table class="syn-compare-tbl">
+        <tr>
+          <th class="syn-k">柱位</th>
+          <th>${escapeHtml(recA.name)}（${recA.input.gender === 'M' ? '男' : '女'}）</th>
+          <th>${escapeHtml(recB.name)}（${recB.input.gender === 'M' ? '男' : '女'}）</th>
+          <th style="width:34%;">交互訊號</th>
+        </tr>
+        ${syn.pillarComparisons.map(p => `
+          <tr>
+            <td class="syn-k">${['年柱','月柱','日柱','時柱'][p.idx]}</td>
+            <td>${renderMiniGz(p.gzA)}<div class="syn-sub">${cA.tenG[p.idx]}</div></td>
+            <td>${renderMiniGz(p.gzB)}<div class="syn-sub">${cB.tenG[p.idx]}</div></td>
+            <td style="text-align:left;font-size:11px;line-height:1.45;padding:4px 5px;">
+              <div><strong>干：</strong>${p.gRel}</div>
+              <div><strong>支：</strong>${p.zTags.join('、')}</div>
+            </td>
+          </tr>
+        `).join('')}
+        <tr style="background:#f5f6f9;">
+          <td class="syn-k">結構</td>
+          <td style="font-size:11px;">${cA.analysis.patName}・${cA.analysis.level}<br>喜：${cA.analysis.xi.map(w => `<strong class="wx-${w}">${w}</strong>`).join('、')}</td>
+          <td style="font-size:11px;">${cB.analysis.patName}・${cB.analysis.level}<br>喜：${cB.analysis.xi.map(w => `<strong class="wx-${w}">${w}</strong>`).join('、')}</td>
+          <td style="text-align:left;font-size:11px;padding:4px 5px;">
+            <div>${escapeHtml(recA.name)}是對方的「<strong>${syn.aInB}</strong>」</div>
+            <div>${escapeHtml(recB.name)}是對方的「<strong>${syn.bInA}</strong>」</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="syn-k">${synYear}<br>歲運</td>
+          <td style="font-size:11px;">大運 ${syn.dyA.gz}<br>(${syn.dyA.ten})</td>
+          <td style="font-size:11px;">大運 ${syn.dyB.gz}<br>(${syn.dyB.ten})</td>
+          <td style="text-align:left;font-size:11px;padding:4px 5px;">
+            流年 <strong>${syn.lnGz}</strong><br>
+            ${syn.lnHitsA && syn.lnHitsB ? '雙人同步順風年' : (syn.lnHitsA ? `${escapeHtml(recA.name)}主導推升` : (syn.lnHitsB ? `${escapeHtml(recB.name)}主導推升` : '共同穩健蓄勢年'))}
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- 契合指標與結構診斷 -->
+    <div class="card">
+      <div class="sec-title">
+        <span>結構互動診斷（${relInfo.label}）</span>
+        <span class="badge badge-blue">綜合契合指數 ${syn.scores.total}</span>
+      </div>
+      <div class="syn-score-row">
+        <span class="syn-score-lbl">五行互補</span>
+        <div class="syn-score-track"><div class="syn-score-fill" style="width:${syn.scores.wx}%;background:#1d8a42;"></div></div>
+        <span class="syn-score-val" style="color:#1d8a42;">${syn.scores.wx}</span>
+      </div>
+      <div class="syn-score-row">
+        <span class="syn-score-lbl">核心共鳴</span>
+        <div class="syn-score-track"><div class="syn-score-fill" style="width:${syn.scores.core}%;background:#1a6fd4;"></div></div>
+        <span class="syn-score-val">${syn.scores.core}</span>
+      </div>
+      <div class="syn-score-row">
+        <span class="syn-score-lbl">價值步調</span>
+        <div class="syn-score-track"><div class="syn-score-fill" style="width:${syn.scores.pace}%;background:#d48c00;"></div></div>
+        <span class="syn-score-val" style="color:#b87400;">${syn.scores.pace}</span>
+      </div>
+      <div class="syn-score-row">
+        <span class="syn-score-lbl">貴人協作</span>
+        <div class="syn-score-track"><div class="syn-score-fill" style="width:${syn.scores.coop}%;background:#7c3aed;"></div></div>
+        <span class="syn-score-val" style="color:#7c3aed;">${syn.scores.coop}</span>
+      </div>
+
+      <div class="syn-tag-box">
+        <div><strong>• 五行能量互補：</strong>${syn.wxCompSummary}</div>
+        <div><strong>• 日柱核心磁場：</strong>天干「${syn.dayGanRel}」；地支「${syn.dayZhiRel.tags.join('、')}」。</div>
+        <div><strong>• 跨盤神煞互映：</strong>${syn.mutualStars.length ? syn.mutualStars.join('；') : '以務實互動與日常溝通累積信任為主。'}</div>
+      </div>
+    </div>
+
+    <!-- 雙人合盤戰略解盤（AI ＋ 離線備援） -->
+    <div class="card">
+      <div class="sec-title">
+        <span>現代關係戰略合盤解盤</span>
+        <span style="font-size:11px;color:#7a818f;font-weight:400;">${savedReading?.at ? new Date(savedReading.at).toLocaleString('zh-Hant') : ''}</span>
+      </div>
+      <div class="ai-header">
+        <div style="font-size:12px;color:#555b66;">針對「${relInfo.label}」×「${synYear}年」深度解析</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${savedReading?.text ? `<button class="btn-secondary" onclick="copySynastryReading()">📋 複製報告</button>` : ''}
+          <button class="btn-secondary" onclick="generateOfflineSynastryReading()">⚡ 離線合盤</button>
+          <button class="btn-primary" id="btnGenSynAi" style="width:auto;margin-top:0;padding:7px 14px;font-size:13px;" onclick="generateAISynastryReading()">✨ ${savedReading?.text ? '重新 AI 合盤' : 'AI 深度合盤'}</button>
+        </div>
+      </div>
+      <div id="synAiLoading" style="display:none;padding:22px 10px;text-align:center;color:#1a6fd4;font-size:13px;">
+        <span class="spinner"></span> 正在交叉比對兩人四柱、五行互補與 ${synYear} 年同步節奏...
+      </div>
+      <div id="synAiOutput" class="ai-content">
+        ${savedReading?.text
+          ? renderMarkdown(savedReading.text)
+          : `<div style="padding:16px 8px;text-align:center;color:#7a818f;font-size:13px;">點擊上方「✨ AI 深度合盤」或「⚡ 離線合盤」，即可產出專為「${relInfo.label}」設計的現代關係戰略報告。</div>`}
+      </div>
+    </div>
+  `;
+}
+
+function onSynSelectChange() {
+  synAId = document.getElementById('selSynA')?.value || synAId;
+  synBId = document.getElementById('selSynB')?.value || synBId;
+  synRelType = document.getElementById('selSynRel')?.value || 'partner';
+  const yv = parseInt(document.getElementById('selSynYear')?.value, 10);
+  if (!isNaN(yv)) synYear = yv;
+  if (synAId === synBId && records.length >= 2) {
+    const other = records.find(r => r.id !== synAId);
+    if (other) synBId = other.id;
+    showToast('已自動切換為兩筆不同命盤');
+  }
+  renderSynastry();
+}
+
+function swapSynastryPair() {
+  const tmp = synAId;
+  synAId = synBId;
+  synBId = tmp;
+  renderSynastry();
+}
+
+function copySynastryText() {
+  const recA = records.find(r => r.id === synAId);
+  const recB = records.find(r => r.id === synBId);
+  if (!recA || !recB) return;
+  const syn = computeSynastry(recA, recB, synYear);
+  const relInfo = SYN_REL_TYPES[synRelType] || SYN_REL_TYPES.partner;
+  const lines = [
+    `【八字雙人合盤資料】${recA.name} × ${recB.name}`,
+    `關係類型：${relInfo.label}｜焦點年份：${synYear}年 (${syn.lnGz})`,
+    '',
+    `甲方：${recA.name}（${recA.input.gender === 'M' ? '男' : '女'}）四柱：${recA.computed.four.map(x => x || '不詳').join(' ')}｜${recA.computed.analysis.patName}・${recA.computed.analysis.level}｜喜用：${recA.computed.analysis.xi.join('、')}`,
+    `乙方：${recB.name}（${recB.input.gender === 'M' ? '男' : '女'}）四柱：${recB.computed.four.map(x => x || '不詳').join(' ')}｜${recB.computed.analysis.patName}・${recB.computed.analysis.level}｜喜用：${recB.computed.analysis.xi.join('、')}`,
+    '',
+    `■ 契合指數：綜合 ${syn.scores.total}（五行互補 ${syn.scores.wx}／核心共鳴 ${syn.scores.core}／價值步調 ${syn.scores.pace}／貴人協作 ${syn.scores.coop}）`,
+    `■ 互為十神：${recA.name}是${recB.name}的「${syn.aInB}」；${recB.name}是${recA.name}的「${syn.bInA}」`,
+    `■ 五行互補：${syn.wxCompSummary}`,
+    `■ 四柱交互：`,
+    ...syn.pillarComparisons.map(p => `  - ${p.name}：${p.gzA || '不詳'} vs ${p.gzB || '不詳'}｜干(${p.gRel})；支(${p.zTags.join('、')})`),
+    `■ 神煞互映：${syn.mutualStars.length ? syn.mutualStars.join('；') : '無特殊神煞互映'}`,
+    `■ ${synYear}年歲運同步：甲方大運 ${syn.dyA.label}；乙方大運 ${syn.dyB.label}`
+  ];
+  const ta = document.createElement('textarea');
+  ta.value = lines.join('\n');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('已複製雙人合盤結構文字');
+  } catch (e) {
+    showToast('複製失敗，請手動選取');
+  }
+  document.body.removeChild(ta);
+}
+
+function buildOfflineSynastryReading(recA, recB, syn, relType, year) {
+  const relInfo = SYN_REL_TYPES[relType] || SYN_REL_TYPES.partner;
+  const cA = recA.computed, cB = recB.computed;
+  const hasConflict = syn.pillarComparisons.some(p => p.zTags.some(t => t.includes('沖') || t.includes('刑') || t.includes('害')));
+  return `## 1. 雙人底層性格與磁場共鳴（${relInfo.label}）
+- **配置對照**：${recA.name}為「${cA.four[2][0]}${GAN_WX[cA.dayGan]}日主・${cA.analysis.patName}（${cA.analysis.level}）」，${recB.name}為「${cB.four[2][0]}${GAN_WX[cB.dayGan]}日主・${cB.analysis.patName}（${cB.analysis.level}）」。
+- **核心磁場**：雙人日干呈現「${syn.dayGanRel}」，日支（核心情感與信任宮）呈現「${syn.dayZhiRel.tags.join('、')}」，綜合契合指數為 **${syn.scores.total} 分**。
+
+## 2. 互動模式與角色分工（互為十神轉譯）
+- **在對方眼中的角色**：${recA.name}在${recB.name}的結構中扮演「**${syn.aInB}**」，${recB.name}在${recA.name}的結構中則扮演「**${syn.bInA}**」。
+- **現代協作建議**：在「${relInfo.label}」互動裡，看懂彼此的十神角色就能自然分工——善用各自擅長的強項（${recA.name}偏重${syn.strongA.join('、')}，${recB.name}偏重${syn.strongB.join('、')}），避免用同一套標準要求對方做不擅長的事。
+
+## 3. 潛在磨合點與邊界預警
+- **月柱（生活節奏與價值觀）**：${syn.pillarComparisons[1].gRel}；地支「${syn.pillarComparisons[1].zTags.join('、')}」。
+- **溝通原則**：${hasConflict ? '雙盤部分柱位存在沖、刑或害的張力訊號，這在現代關係心理學中代表「壓力下的反應速度或處理路徑不同」。建議在情緒平穩時先約定決策流程與各自保留空間，將張力轉化為互補視角。' : '雙盤整體互動較為平順，張力偏低；長期相處時反而要刻意保留新鮮感與定期深度對話，避免流於平淡或過度默契而忽略真實需求。'}
+
+## 4. 五行互補與關係升溫策略
+- **能量流動**：${syn.wxCompSummary}
+- **貴人互映**：${syn.mutualStars.length ? syn.mutualStars.join('；') + '，屬於能在關鍵時刻互相提點與賦能的組合。' : '屬於細水長流型關係，透過具體行動與共同目標最能累積信任。'}
+
+## 5. ${year}年（${syn.lnGz}）流年同步節奏（宜／忌）
+- **雙人運程對齊**：${year}年流年為「${syn.lnGz}」，${recA.name}行「${syn.dyA.label}」，${recB.name}行「${syn.dyB.label}」。
+- **宜**：${syn.lnHitsA && syn.lnHitsB ? '今年雙方皆得流年助力，適合共同啟動重要計畫、協商長期承諾或擴大合作規模。' : '今年雙方運程節奏略有快慢差，宜由能量較順的一方擔任推進主力，另一方負責把關細節與風險控管。'}
+- **忌**：在未對齊彼此年度優先順序前，貿然做出高風險財務綁定或情緒化表態。
+
+> *註：本合盤報告由內建離線戰略引擎依據雙人精確排盤數據即時生成；如需更深入的情境語意解析，可點擊「✨ AI 深度合盤」。*`;
+}
+
+function generateOfflineSynastryReading() {
+  const recA = records.find(r => r.id === synAId);
+  const recB = records.find(r => r.id === synBId);
+  if (!recA || !recB) return;
+  const syn = computeSynastry(recA, recB, synYear);
+  const key = getSynReadingKey(recA.id, recB.id, synRelType, synYear);
+  synReadings[key] = { text: buildOfflineSynastryReading(recA, recB, syn, synRelType, synYear), at: Date.now() };
+  persistSynastryReadings();
+  renderSynastry();
+  showToast('已生成離線雙人合盤報告');
+}
+
+async function generateAISynastryReading() {
+  const recA = records.find(r => r.id === synAId);
+  const recB = records.find(r => r.id === synBId);
+  if (!recA || !recB) return;
+
+  const syn = computeSynastry(recA, recB, synYear);
+  const relInfo = SYN_REL_TYPES[synRelType] || SYN_REL_TYPES.partner;
+  const loadingEl = document.getElementById('synAiLoading');
+  const outEl = document.getElementById('synAiOutput');
+  const btnEl = document.getElementById('btnGenSynAi');
+  if (loadingEl) loadingEl.style.display = 'block';
+  if (outEl) outEl.innerHTML = '';
+  if (btnEl) btnEl.disabled = true;
+
+  const systemPrompt = `你是一位精通傳統子平八字合盤（格局派與盲派兼修），同時深諳現代親密關係心理學、合夥治理與溝通談判的「現代關係戰略顧問」。
+核心原則：
+1. 去宿命化：合盤是「雙人相處說明書與協作地圖」，不是「合不合的判決書」。
+2. 嚴格禁詞：嚴禁使用「剋夫」「剋妻」「孤寡」「短命」「破家」「血光之災」「註定分離」等任何恐嚇或宿命詞彙，一律轉譯為現代關係心理、互動模式、邊界管理與合作策略。
+3. 數據鎖定：嚴格依據下方雙人四柱、互為十神與大運流年數據，絕不可篡改任何干支。
+4. 嚴格以繁體中文 Markdown 按以下五大維度標題輸出：
+## 1. 雙人底層性格與磁場共鳴
+## 2. 互動模式與角色分工
+## 3. 潛在磨合點與溝通邊界預警
+## 4. 五行互補與關係升溫／協作增效策略
+## 5. ${synYear}年（${syn.lnGz}）流年同步節奏（宜／忌）`;
+
+  const userQuery = `請為以下兩位命主進行「${relInfo.label}（重點：${relInfo.desc}）」雙人合盤深度分析：
+- 甲方 ${recA.name}（${recA.input.gender === 'M' ? '男' : '女'}）：四柱 年${recA.computed.four[0]} 月${recA.computed.four[1]} 日${recA.computed.four[2]} 時${recA.computed.four[3] || '不詳'}；格局 ${recA.computed.analysis.patName}；強弱 ${recA.computed.analysis.level}；喜用 ${recA.computed.analysis.xi.join('、')}；${synYear}年對應大運 ${syn.dyA.label}。
+- 乙方 ${recB.name}（${recB.input.gender === 'M' ? '男' : '女'}）：四柱 年${recB.computed.four[0]} 月${recB.computed.four[1]} 日${recB.computed.four[2]} 時${recB.computed.four[3] || '不詳'}；格局 ${recB.computed.analysis.patName}；強弱 ${recB.computed.analysis.level}；喜用 ${recB.computed.analysis.xi.join('、')}；${synYear}年對應大運 ${syn.dyB.label}。
+- 互為十神：甲方是乙方的「${syn.aInB}」，乙方是甲方的「${syn.bInA}」。
+- 四柱對照互動：${syn.pillarComparisons.map(p => `${p.name}[干:${p.gRel}; 支:${p.zTags.join('、')}]`).join('；')}
+- 五行互補：${syn.wxCompSummary}
+- 跨盤神煞互映：${syn.mutualStars.length ? syn.mutualStars.join('；') : '無明顯神煞互映'}
+- 焦點年份：${synYear}年 流年 ${syn.lnGz}`;
+
+  try {
+    const text = await fetchGeminiWithBackoff({
+      contents: [{ parts: [{ text: userQuery }] }],
+      systemInstruction: { parts: [{ text: systemPrompt }] }
+    });
+    const key = getSynReadingKey(recA.id, recB.id, synRelType, synYear);
+    synReadings[key] = { text, at: Date.now() };
+    persistSynastryReadings();
+    renderSynastry();
+    showToast('AI 雙人合盤報告已完成並儲存');
+  } catch (e) {
+    const errMsg = e?.message || '網路或服務異常';
+    if (outEl) {
+      outEl.innerHTML = `
+        <div class="err-box">
+          <div style="font-weight:700;margin-bottom:4px;">AI 合盤解盤失敗</div>
+          <div style="word-break:break-all;margin-bottom:6px;">原因：${escapeHtml(errMsg)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-secondary" onclick="generateAISynastryReading()">🔄 重試 AI 合盤</button>
+            <button class="btn-primary" style="width:auto;margin-top:0;padding:6px 12px;font-size:12px;" onclick="generateOfflineSynastryReading()">⚡ 改用離線合盤戰略引擎</button>
+          </div>
+        </div>`;
+    }
+  } finally {
+    if (loadingEl) loadingEl.style.display = 'none';
+    if (btnEl) btnEl.disabled = false;
+  }
+}
+
+function copySynastryReading() {
+  const recA = records.find(r => r.id === synAId);
+  const recB = records.find(r => r.id === synBId);
+  if (!recA || !recB) return;
+  const key = getSynReadingKey(recA.id, recB.id, synRelType, synYear);
+  const saved = synReadings[key];
+  if (!saved?.text) return;
+  const relInfo = SYN_REL_TYPES[synRelType] || SYN_REL_TYPES.partner;
+  const ta = document.createElement('textarea');
+  ta.value = `【${recA.name} × ${recB.name} · ${relInfo.label}合盤報告 (${synYear}年)】\n\n` + saved.text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('已複製合盤報告全文');
+  } catch (e) {
+    showToast('複製失敗，請手動選取');
   }
   document.body.removeChild(ta);
 }
@@ -3430,6 +4351,7 @@ function confirmDeleteRecord() {
       renderAI();
       renderNotes();
     }
+    renderSynastry();
     renderHistory();
     showToast('已刪除該筆記錄');
   }
@@ -3488,6 +4410,7 @@ if (Array.isArray(window._pendingCloudRecords)) {
   delete window._pendingCloudRecords;
 }
 renderHistory();
+renderSynastry();
 validateAll();
 </script>
 </body>
