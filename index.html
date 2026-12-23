@@ -999,7 +999,13 @@ body {
 
       <div class="form-group">
         <label class="form-label">出生地時區（支援城市歷史夏令時間自動辨識）</label>
-        <select class="sel-inp" id="inpTz" onchange="validateAll()"></select>
+        <select class="sel-inp" id="inpTz" onchange="onTimezoneChange()"></select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">夏令時間設定</label>
+        <button type="button" class="btn-secondary" id="btnDstToggle" aria-pressed="false" onclick="toggleManualDst()">手動套用夏令時間（+1 小時）</button>
+        <div style="margin-top:5px;font-size:11px;color:#7a818f;">城市時區會依歷史資料自動判斷；按下此鈕可手動套用夏令時間，適用於固定 UTC 偏移或需要覆核的日期。</div>
       </div>
 
       <!-- 真太陽時選項 -->
@@ -1418,6 +1424,9 @@ function solarToLunar(y, m, d) {
   const baseUTC = Date.UTC(1900, 0, 31);
   const curUTC = Date.UTC(y, m - 1, d);
   let offset = Math.floor((curUTC - baseUTC) / 86400000);
+  if (y === 1900 && m === 1 && d >= 1 && d <= 30) {
+    return { year: 1899, month: 12, day: d, isLeap: false };
+  }
   if (offset < 0) return { year: y, month: 1, day: 1, isLeap: false };
   let ly = 1900;
   for (; ly <= 2100 && offset > 0; ly++) {
@@ -1540,6 +1549,47 @@ function dateKeyOf(y, m, d) {
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
+/* 以 UTC 時刻換算指定時區，避免把裝置本地時鐘誤當成命盤地區時間。預設採香港時區。 */
+function getCurrentMoment(tzSetting = 'iana:Asia/Hong_Kong', fallbackOffset = 8) {
+  const utcJD = Date.now() / 86400000 + 2440587.5;
+  let offset = Number.isFinite(Number(fallbackOffset)) ? Number(fallbackOffset) : 8;
+
+  if (typeof tzSetting === 'string' && tzSetting.startsWith('iana:')) {
+    const iana = tzSetting.slice(5);
+    try {
+      const utcMs = (utcJD - 2440587.5) * 86400000;
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: iana,
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hour12: false
+      }).formatToParts(new Date(utcMs));
+      const get = type => parseInt(parts.find(p => p.type === type)?.value || '0', 10);
+      let hour = get('hour');
+      if (hour === 24) hour = 0;
+      const localAsUtcMs = Date.UTC(get('year'), get('month') - 1, get('day'), hour, get('minute'), get('second'));
+      const utcSecondMs = Math.floor(utcMs / 1000) * 1000;
+      const currentOffset = (localAsUtcMs - utcSecondMs) / 3600000;
+      if (Number.isFinite(currentOffset)) offset = currentOffset;
+    } catch (e) {
+      // Keep the saved offset, or Hong Kong UTC+8 when there is no saved value.
+    }
+  } else if (tzSetting !== null && tzSetting !== undefined) {
+    const fixedOffset = parseFloat(tzSetting);
+    if (Number.isFinite(fixedOffset)) offset = fixedOffset;
+  }
+
+  return { ...jdToGregorian(utcJD + offset / 24), utcJD, offset };
+}
+
+function getCurrentMomentForInput(input) {
+  const fallbackOffset = input?.tz ?? 8;
+  const tzSetting = input?.tzSetting ?? fallbackOffset;
+  const isIana = typeof tzSetting === 'string' && tzSetting.startsWith('iana:');
+  if (input?.manualDst && !isIana) return getCurrentMoment(null, fallbackOffset);
+  return getCurrentMoment(tzSetting, fallbackOffset);
+}
+
 /* IANA 歷史時區與夏令時間自動解析（運用瀏覽器內建 tzdb） */
 const IANA_TZ_OPTIONS = [
   { id: 'Asia/Hong_Kong', label: '香港 (Asia/Hong_Kong・自動歷史夏令時)', fallback: 8 },
@@ -1587,27 +1637,48 @@ function getHistoricalTzOffset(ianaTz, y, m, d, h, mi) {
     return null;
   }
 }
-function resolveTzForDate(tzSetting, y, m, d, h = 12, mi = 0) {
+const _dstYearCache = {};
+function getIanaYearOffsets(ianaTz, year) {
+  if (!ianaTz) return [];
+  const key = `${ianaTz}:${year}`;
+  if (Object.prototype.hasOwnProperty.call(_dstYearCache, key)) return _dstYearCache[key];
+  const offsets = [];
+  for (let month = 1; month <= 12; month++) {
+    const offset = getHistoricalTzOffset(ianaTz, year, month, 15, 12, 0);
+    if (Number.isFinite(offset)) offsets.push(offset);
+  }
+  _dstYearCache[key] = offsets;
+  return offsets;
+}
+function hasDstInYear(ianaTz, year) {
+  const offsets = getIanaYearOffsets(ianaTz, year);
+  return offsets.length > 1 && Math.max(...offsets) - Math.min(...offsets) > 0.01;
+}
+
+function resolveTzForDate(tzSetting, y, m, d, h = 12, mi = 0, forceDst = false) {
   if (typeof tzSetting === 'string' && tzSetting.startsWith('iana:')) {
     const iana = tzSetting.slice(5);
     const meta = IANA_TZ_OPTIONS.find(x => x.id === iana);
     const off = getHistoricalTzOffset(iana, y, m, d, h, mi);
     if (off !== null && !isNaN(off)) {
-      const janOff = getHistoricalTzOffset(iana, y, 1, 15, 12, 0);
-      const julOff = getHistoricalTzOffset(iana, y, 7, 15, 12, 0);
-      const stdOff = (janOff !== null && julOff !== null) ? Math.min(janOff, julOff) : off;
-      return { offset: off, iana, isDst: off > stdOff + 0.01 };
+      const offsets = getIanaYearOffsets(iana, y);
+      const stdOff = offsets.length ? Math.min(...offsets) : off;
+      const autoIsDst = off > stdOff + 0.01;
+      const resolvedOffset = forceDst && !autoIsDst ? stdOff + 1 : off;
+      return { offset: resolvedOffset, iana, isDst: autoIsDst || forceDst, manualDst: !!forceDst };
     }
-    return { offset: meta ? meta.fallback : 8, iana, isDst: false };
+    const fallback = meta ? meta.fallback : 8;
+    return { offset: fallback + (forceDst ? 1 : 0), iana, isDst: !!forceDst, manualDst: !!forceDst };
   }
   const num = parseFloat(tzSetting);
-  return { offset: isNaN(num) ? 8 : num, iana: null, isDst: false };
+  const baseOffset = isNaN(num) ? 8 : num;
+  return { offset: baseOffset + (forceDst ? 1 : 0), iana: null, isDst: !!forceDst, manualDst: !!forceDst };
 }
 function fmtUtcOffset(off) {
   const sign = off >= 0 ? '+' : '-';
-  const abs = Math.abs(off);
-  const hh = Math.floor(abs);
-  const mm = Math.round((abs - hh) * 60);
+  const totalMin = Math.round(Math.abs(off) * 60);
+  const hh = Math.floor(totalMin / 60);
+  const mm = totalMin % 60;
   return mm ? `UTC${sign}${hh}:${String(mm).padStart(2, '0')}` : `UTC${sign}${hh}`;
 }
 
@@ -2000,21 +2071,23 @@ function analyzeStrengthAndPattern(four, dayGanIdx, mZhiIdx) {
 let inputMode = 'solar';
 let gender = 'M';
 let ziRule = '23';
+let manualDst = false;
 let records = [];
 let currentRec = null;
 let selDyIdx = 1;
-let selYear = new Date().getFullYear();
+const initialNow = getCurrentMoment();
+let selYear = initialNow.y;
 let selMonthIdx = 0;
-let selDayDate = dateKeyOf(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
+let selDayDate = dateKeyOf(initialNow.y, initialNow.m, initialNow.d);
 let selHourIdx = 0;
 let showFlowMonth = true;
 let showFlowDay = true;
 let showFlowHour = true;
-let aiTargetYear = new Date().getFullYear();
+let aiTargetYear = initialNow.y;
 let synAId = '';
 let synBId = '';
 let synRelType = 'partner';
-let synYear = new Date().getFullYear();
+let synYear = initialNow.y;
 let synReadings = {};
 let editingLogId = null;
 let reverseCandidates = [];
@@ -2212,12 +2285,29 @@ function onTstCityChange() {
     if (city.iana) document.getElementById('inpTz').value = 'iana:' + city.iana;
     else if (city.tz !== null) document.getElementById('inpTz').value = String(city.tz);
   }
-  validateAll();
+  onTimezoneChange();
 }
 
 function onLonManualInput() {
   document.getElementById('selTstCity').value = '0';
   validateAll();
+}
+
+function onTimezoneChange() {
+  const searchBtn = document.getElementById('btnSearchSz');
+  if (inputMode === 'sizhu' && reverseCandidates.length > 0 && searchBtn && !searchBtn.disabled) searchSiZhuCandidates();
+  else validateAll();
+}
+
+function toggleManualDst() {
+  manualDst = !manualDst;
+  const btn = document.getElementById('btnDstToggle');
+  if (btn) {
+    btn.classList.toggle('active', manualDst);
+    btn.setAttribute('aria-pressed', String(manualDst));
+    btn.textContent = manualDst ? '已套用夏令時間（+1 小時）' : '手動套用夏令時間（+1 小時）';
+  }
+  onTimezoneChange();
 }
 
 function setGender(g) {
@@ -2281,12 +2371,21 @@ function validateAll() {
   const useTST = !unk && document.getElementById('chkUseTST').checked;
   const tzSetting = document.getElementById('inpTz').value;
   const lonVal = parseFloat(document.getElementById('inpLon').value);
+  const forceDst = manualDst;
 
   const buildTzAndTstPreview = (y, m, d, h, mi) => {
-    const tzInfo = resolveTzForDate(tzSetting, y, m, d, h, mi);
+    const tzInfo = resolveTzForDate(tzSetting, y, m, d, h, mi, forceDst);
     let html = '';
-    if (tzInfo.iana && tzInfo.isDst) {
-      html += `<div style="margin-top:4px;font-size:12px;color:#b85c00;">歷史夏令時間偵測：${tzInfo.iana} 當日採 ${fmtUtcOffset(tzInfo.offset)}（已自動換算）</div>`;
+    if (tzInfo.manualDst) {
+      html += `<div style="margin-top:4px;font-size:12px;color:#b85c00;">已手動套用夏令時間：本次排盤採 ${fmtUtcOffset(tzInfo.offset)}（較標準時間 +1 小時）。</div>`;
+      if (tzInfo.iana && hasDstInYear(tzInfo.iana, y)) {
+        html += `<div style="margin-top:4px;font-size:12px;color:#b85c00;">年份提醒：${escapeHtml(tzInfo.iana)} 在 ${y} 年有夏令時間，請確認手動設定與出生當日規則一致。</div>`;
+      }
+    } else if (tzInfo.iana && hasDstInYear(tzInfo.iana, y)) {
+      const status = tzInfo.isDst
+        ? `出生當日採夏令時間 ${fmtUtcOffset(tzInfo.offset)}`
+        : `出生當日採標準時間 ${fmtUtcOffset(tzInfo.offset)}`;
+      html += `<div style="margin-top:4px;font-size:12px;color:#b85c00;">夏令時間提醒：${escapeHtml(tzInfo.iana)} 在 ${y} 年有夏令時間；${status}，請核對出生地當年規則。</div>`;
     }
     if (useTST) {
       const tst = calcTrueSolarTime(y, m, d, h, mi, tzInfo.offset, lonVal);
@@ -2408,8 +2507,104 @@ function validateAll() {
   return false;
 }
 
+function runSelfTests() {
+  const cases = [
+    {
+      name: '1900 年農曆起始邊界',
+      run: () => {
+        const first = solarToLunar(1900, 1, 1);
+        const last = solarToLunar(1900, 1, 30);
+        const newYear = solarToLunar(1900, 1, 31);
+        if (first.year !== 1899 || first.month !== 12 || first.day !== 1 || first.isLeap) throw new Error('1900/1/1 應為 1899 年臘月初一');
+        if (last.year !== 1899 || last.month !== 12 || last.day !== 30 || last.isLeap) throw new Error('1900/1/30 應為 1899 年臘月三十');
+        if (newYear.year !== 1900 || newYear.month !== 1 || newYear.day !== 1 || newYear.isLeap) throw new Error('1900/1/31 應為 1900 年正月初一');
+      }
+    },
+    {
+      name: '現代農曆轉換往返',
+      run: () => {
+        const lunar = solarToLunar(2024, 2, 10);
+        const solar = lunarToSolar(lunar.year, lunar.month, lunar.day, lunar.isLeap);
+        if (lunar.year !== 2024 || lunar.month !== 1 || lunar.day !== 1 || lunar.isLeap) throw new Error('2024/2/10 農曆應為正月初一');
+        if (solar.year !== 2024 || solar.month !== 2 || solar.day !== 10) throw new Error('轉回西曆未回到 2024/2/10');
+      }
+    },
+    {
+      name: '立春後年柱與四柱結構',
+      run: () => {
+        const c = computePillarsCore({ y: 2024, m: 2, d: 10, h: 12, mi: 0, tz: 8, ziRule: '23' });
+        if (c.four[0] !== '甲辰') throw new Error(`2024/2/10 年柱應為甲辰，實際為 ${c.four[0]}`);
+        if (c.four.length !== 4 || c.four.some((gz, i) => i < 3 && (!gz || gz.length !== 2))) throw new Error('四柱資料格式不完整');
+      }
+    },
+    {
+      name: '子時換日規則',
+      run: () => {
+        const base = { y: 2024, m: 5, d: 1, h: 23, mi: 30, tz: 8, unknownHour: false };
+        const noSwap = computePillarsCore({ ...base, ziRule: '00' });
+        const swap = computePillarsCore({ ...base, ziRule: '23' });
+        if ((gzIdx(swap.four[2]) - gzIdx(noSwap.four[2]) + 60) % 60 !== 1) throw new Error('晚子時應在 23:00 換至次日日柱');
+        const midnightBase = computePillarsCore({ ...base, h: 0, mi: 30, ziRule: '00' });
+        const midnight23 = computePillarsCore({ ...base, h: 0, mi: 30, ziRule: '23' });
+        if (midnightBase.four[2] !== midnight23.four[2]) throw new Error('00:00 換日規則不應在 00:30 產生差異');
+      }
+    },
+    {
+      name: '交節當日納入交節前流日',
+      run: () => {
+        const hidden = Object.fromEntries(ZHI.map(z => [z, [{ short: '測' }]]));
+        const days = getFlowDaysForMonth({
+          startJie: { jd: localToUTCJD(2024, 2, 1, 0, 0, 8) },
+          endJie: { jd: localToUTCJD(2024, 2, 4, 4 + 2 / 60, 8) }
+        }, 0, hidden, 8);
+        const endDate = days.find(d => d.dateKey === '2024-02-04');
+        if (!endDate || !endDate.isJieBeforeEndDate) throw new Error('交節前的 2/4 應保留在前一流月並標示交節前');
+      }
+    },
+    {
+      name: 'UTC 偏移進位與夏令時間換算',
+      run: () => {
+        if (fmtUtcOffset(7 + 59.6 / 60) !== 'UTC+8') throw new Error('分鐘進位應為 UTC+8，不能顯示 :60');
+        const manual = resolveTzForDate('8', 2024, 7, 1, 12, 0, true);
+        if (manual.offset !== 9 || !manual.isDst || !manual.manualDst) throw new Error('手動夏令時間應將固定 UTC+8 調整為 UTC+9');
+        const auto = resolveTzForDate('iana:America/New_York', 2024, 7, 1, 12, 0, false);
+        if (auto.offset !== -4 || !auto.isDst || !hasDstInYear('America/New_York', 2024)) throw new Error('紐約 2024 年夏季應自動判定為 UTC-4 夏令時間');
+      }
+    },
+    {
+      name: '此刻依指定時區換算',
+      run: () => {
+        const now = getCurrentMoment(-5, -5);
+        const expected = jdToGregorian(now.utcJD - 5 / 24);
+        if (now.offset !== -5) throw new Error(`指定時區應為 UTC-5，實際為 ${fmtUtcOffset(now.offset)}`);
+        if (now.y !== expected.y || now.m !== expected.m || now.d !== expected.d || now.h !== expected.h || now.mi !== expected.mi) {
+          throw new Error('目前年月日時未依命盤指定時區換算');
+        }
+      }
+    }
+  ];
+
+  const results = cases.map(test => {
+    try {
+      test.run();
+      return { name: test.name, ok: true, message: '通過' };
+    } catch (err) {
+      return { name: test.name, ok: false, message: err?.message || '檢查失敗' };
+    }
+  });
+  const failed = results.filter(x => !x.ok).length;
+  document.getElementById('testModalTitle').textContent = failed
+    ? `🧪 排盤自檢結果：${failed} 項需檢查`
+    : `🧪 排盤自檢結果：${results.length} 項通過`;
+  document.getElementById('testModalBody').innerHTML = results.map(x => `
+    <div style="padding:7px 8px;margin:4px 0;border-radius:6px;background:${x.ok ? '#f0f9f2' : '#fff2f0'};color:${x.ok ? '#237b3b' : '#cf1322'};">
+      <strong>${x.ok ? '✓' : '✕'} ${escapeHtml(x.name)}</strong><div>${escapeHtml(x.message)}</div>
+    </div>`).join('');
+  document.getElementById('testModal').classList.add('show');
+}
+
 /* 純函式四柱反查引擎：支援早子／晚子雙時段獨立檢測、跨節氣取樣與核心覆核 */
-function findSiZhuCandidatesCore({ yg, yz, mg, mz, dg, dz, hg, hz, unknownHour: unk, tzSetting, ziRule: zr }) {
+function findSiZhuCandidatesCore({ yg, yz, mg, mz, dg, dz, hg, hz, unknownHour: unk, tzSetting, ziRule: zr, manualDst: forceDst = false }) {
   const targetYIdx = gzFromGZ(yg, yz);
   const targetDIdx = gzFromGZ(dg, dz);
   const targetYStr = GAN[yg] + ZHI[yz];
@@ -2462,7 +2657,7 @@ function findSiZhuCandidatesCore({ yg, yz, mg, mz, dg, dz, hg, hz, unknownHour: 
         const effDIdx = isSwap ? (baseDIdx + 1) % 60 : baseDIdx;
         if (effDIdx !== targetDIdx) continue;
 
-        const tzInfo = resolveTzForDate(tzSetting, year, month, day, slot.defH, slot.defMi);
+        const tzInfo = resolveTzForDate(tzSetting, year, month, day, slot.defH, slot.defMi, forceDst);
         const slotStartJD = localToUTCJD(year, month, day, slot.startMin / 60, tzInfo.offset);
         const slotEndJD = localToUTCJD(year, month, day, (slot.endMin + 0.99) / 60, tzInfo.offset);
         if (slotEndJD <= startJie.jd || slotStartJD >= endJie.jd) continue;
@@ -2511,9 +2706,10 @@ function searchSiZhuCandidates() {
   const hg = +document.getElementById('szHG').value, hz = +document.getElementById('szHZ').value;
   const unk = document.getElementById('chkUnknownHour').checked;
   const tzSetting = document.getElementById('inpTz').value;
+  const forceDst = manualDst;
 
   const found = findSiZhuCandidatesCore({
-    yg, yz, mg, mz, dg, dz, hg, hz, unknownHour: unk, tzSetting, ziRule
+    yg, yz, mg, mz, dg, dz, hg, hz, unknownHour: unk, tzSetting, ziRule, manualDst: forceDst
   });
 
   reverseCandidates = found;
@@ -2664,13 +2860,13 @@ function submitChart() {
     y = cand.y; m = cand.m; d = cand.d; h = cand.h; mi = cand.mi;
   }
 
-  const tzInfo = resolveTzForDate(tzSetting, y, m, d, h, mi);
+  const tzInfo = resolveTzForDate(tzSetting, y, m, d, h, mi, manualDst);
   const tz = tzInfo.offset;
   const lon = useTST ? parseFloat(document.getElementById('inpLon').value) : tz * 15;
 
   const input = {
     y, m, d, h, mi, unknownHour: unk,
-    tz, tzSetting, ianaTz: tzInfo.iana, isDst: tzInfo.isDst,
+    tz, tzSetting, ianaTz: tzInfo.iana, isDst: tzInfo.isDst, manualDst: tzInfo.manualDst,
     gender, ziRule, mode: inputMode, useTST, lon, cityName
   };
   const computed = computeBaZi(input);
@@ -2706,7 +2902,7 @@ function loadRecord(rec, targetTab) {
   document.getElementById('hdSub').textContent = `${inp.gender === 'M' ? '男' : '女'} · 西曆 ${inp.y}/${inp.m}/${inp.d} ${timeTxt}${tstTag} · 農曆 ${c.lunarText}`;
 
   locateNow(false);
-  aiTargetYear = rec.readingYear || selYear || new Date().getFullYear();
+  aiTargetYear = rec.readingYear || selYear || getCurrentMoment().y;
   renderChart();
   renderFine();
   renderAI();
@@ -2735,9 +2931,14 @@ function renderChart() {
   const four = c.four;
   const ord4 = [3, 2, 1, 0];
   const an = c.analysis;
-  const dstBanner = inp.isDst ? `
+  const dstYearHasRule = !!(inp.ianaTz && hasDstInYear(inp.ianaTz, inp.y));
+  const dstBanner = (inp.manualDst || inp.isDst || dstYearHasRule) ? `
     <div class="info-box" style="margin-top:0;margin-bottom:8px;font-size:12px;font-weight:500;background:#fff7e6;border-color:#ffd591;color:#874d00;">
-      <strong>歷史夏令時間已自動套用</strong>：${escapeHtml(inp.ianaTz || '')} 於 ${inp.y}/${inp.m}/${inp.d} 採用 <strong>${fmtUtcOffset(inp.tz)}</strong>。
+      ${inp.manualDst
+        ? `<strong>已手動套用夏令時間</strong>：${escapeHtml(inp.ianaTz || '固定 UTC 偏移')} 於 ${inp.y}/${inp.m}/${inp.d} 採用 <strong>${fmtUtcOffset(inp.tz)}</strong>${dstYearHasRule ? `；${inp.y} 年有夏令時間，請核對當日規則` : ''}。`
+        : (inp.isDst
+          ? `<strong>歷史夏令時間已自動套用</strong>：${escapeHtml(inp.ianaTz || '')} 於 ${inp.y}/${inp.m}/${inp.d} 採用 <strong>${fmtUtcOffset(inp.tz)}</strong>。`
+          : `<strong>夏令時間提醒</strong>：${escapeHtml(inp.ianaTz || '')} 在 ${inp.y} 年有夏令時間；出生當日採標準時間 <strong>${fmtUtcOffset(inp.tz)}</strong>，請核對當地出生記錄。`)}
     </div>` : '';
   const tstBanner = c.tstInfo ? `
     <div class="info-box" style="margin-top:0;margin-bottom:8px;font-size:12px;font-weight:500;">
@@ -2873,10 +3074,16 @@ function getFlowMonthsForYear(year, dayGan, hiddenTen, tz) {
 
 function getFlowDaysForMonth(fm, dayGan, hiddenTen, tz) {
   if (!fm || !fm.startJie || !fm.endJie) return [];
-  const sG = jdToGregorian(fm.startJie.jd + tz / 24);
-  const eG = jdToGregorian(fm.endJie.jd + tz / 24);
+  const startLocalJD = fm.startJie.jd + tz / 24;
+  const endLocalJD = fm.endJie.jd + tz / 24;
+  const startMidnightJD = Math.floor(startLocalJD + 0.5) - 0.5;
+  const endMidnightJD = Math.floor(endLocalJD + 0.5) - 0.5;
+  const sG = jdToGregorian(startMidnightJD + 0.5 / 24);
+  const eG = jdToGregorian(endMidnightJD + 0.5 / 24);
   const startMs = Date.UTC(sG.y, sG.m - 1, sG.d);
-  const endMs = Date.UTC(eG.y, eG.m - 1, eG.d);
+  const endOccursAfterMidnight = (endLocalJD - endMidnightJD) * 86400 > 1;
+  const endMs = Date.UTC(eG.y, eG.m - 1, eG.d + (endOccursAfterMidnight ? 1 : 0));
+  const endDateKey = dateKeyOf(eG.y, eG.m, eG.d);
   const days = [];
   for (let ms = startMs; ms < endMs; ms += 86400000) {
     const dt = new Date(ms);
@@ -2887,6 +3094,7 @@ function getFlowDaysForMonth(fm, dayGan, hiddenTen, tz) {
     days.push({
       y, m, d,
       dateKey: dateKeyOf(y, m, d),
+      isJieBeforeEndDate: endOccursAfterMidnight && dateKeyOf(y, m, d) === endDateKey,
       gz,
       g: gz[0], gWx: GAN_WX[g2i(gz[0])], gTg: tenShort(dayGan, g2i(gz[0])),
       z: gz[1], zWx: ZHI_WX[z2i(gz[1])], zTg: hiddenTen[gz[1]][0].short,
@@ -2936,10 +3144,10 @@ function getDaYunStepForDate(c, dateKey) {
 function locateNow(doRender = true) {
   if (!currentRec) return;
   const c = currentRec.computed;
-  const tz = currentRec.input?.tz ?? 8;
-  const now = new Date();
-  const ny = now.getFullYear(), nm = now.getMonth() + 1, nd = now.getDate();
-  const nowUTCJD = localToUTCJD(ny, nm, nd, now.getHours() + now.getMinutes() / 60, tz);
+  const now = getCurrentMomentForInput(currentRec.input);
+  const tz = now.offset;
+  const ny = now.y, nm = now.m, nd = now.d;
+  const nowUTCJD = now.utcJD;
   const baziYear = nowUTCJD >= lichunJD(ny) ? ny : ny - 1;
   selYear = baziYear;
   const todayKey = dateKeyOf(ny, nm, nd);
@@ -2950,7 +3158,7 @@ function locateNow(doRender = true) {
   const curFm = fms.find(m => m.startJie && m.endJie && nowUTCJD >= m.startJie.jd && nowUTCJD < m.endJie.jd);
   selMonthIdx = curFm ? curFm.idx : 0;
   selDayDate = todayKey;
-  const hr = now.getHours();
+  const hr = now.h;
   selHourIdx = hr === 0 ? 0 : (hr === 23 ? 12 : Math.floor((hr + 1) / 2));
   if (doRender) renderFine();
 }
@@ -2962,7 +3170,7 @@ function selectDaYun(idx) {
     selYear = c.birthYear;
   } else {
     const step = c.daYun[idx - 1];
-    const nowY = new Date().getFullYear();
+    const nowY = getCurrentMomentForInput(currentRec.input).y;
     if (nowY >= step.year && nowY < step.year + 10) selYear = nowY;
     else if (selYear < step.year || selYear >= step.year + 10) selYear = step.year;
   }
@@ -2999,7 +3207,10 @@ function toggleFineCol(which) {
 function getCurrentFineSummary() {
   if (!currentRec) return '';
   const c = currentRec.computed;
-  const tz = currentRec.input?.tz ?? 8;
+  const fallbackTz = currentRec.input?.tz ?? 8;
+  const now = getCurrentMomentForInput(currentRec.input);
+  const todayKey = dateKeyOf(now.y, now.m, now.d);
+  const tz = selDayDate === todayKey ? now.offset : fallbackTz;
   const zr = currentRec.input?.ziRule || '23';
   const safeDyIdx = Math.min(selDyIdx, c.daYun.length);
   const dyGz = safeDyIdx === 0
@@ -3025,7 +3236,10 @@ function copyFineTextChart() {
   const c = currentRec.computed;
   const inp = currentRec.input;
   const an = c.analysis;
-  const tz = inp?.tz ?? 8;
+  const fallbackTz = inp?.tz ?? 8;
+  const now = getCurrentMomentForInput(inp);
+  const todayKey = dateKeyOf(now.y, now.m, now.d);
+  const tz = selDayDate === todayKey ? now.offset : fallbackTz;
   const zr = inp?.ziRule || '23';
   const ageSel = selYear - c.birthYear + 1;
   const safeDyIdx = Math.min(selDyIdx, c.daYun.length);
@@ -3058,7 +3272,7 @@ function copyFineTextChart() {
     { label: '流年', gz: lnGz, meta: `${selYear}年 (${ageSel}歲)` }
   ];
   if (showFlowMonth && curFm) activeFineCols.push({ label: '流月', gz: curFm.gz, meta: `${curFm.jieName} ${curFm.startMD}起` });
-  if (showFlowDay && curFd) activeFineCols.push({ label: '流日', gz: curFd.gz, meta: `${curFd.y}/${curFd.m}/${curFd.d} ${curFd.lunarShort}` });
+  if (showFlowDay && curFd) activeFineCols.push({ label: '流日', gz: curFd.gz, meta: `${curFd.y}/${curFd.m}/${curFd.d} ${curFd.lunarShort}${curFd.isJieBeforeEndDate ? '（交節前）' : ''}` });
   if (showFlowHour && curFh) activeFineCols.push({ label: '流時', gz: curFh.gz, meta: `${curFh.name} ${curFh.range}` });
 
   const relFine = analyzeRelations(activeFineCols.map(x => x.gz ? x.gz[0] : null), activeFineCols.map(x => x.gz ? x.gz[1] : null));
@@ -3138,7 +3352,10 @@ function renderFine() {
   contentEl.style.display = 'block';
 
   const c = currentRec.computed;
-  const tz = currentRec.input?.tz ?? 8;
+  const fallbackTz = currentRec.input?.tz ?? 8;
+  const now = getCurrentMomentForInput(currentRec.input);
+  const todayKey = dateKeyOf(now.y, now.m, now.d);
+  const tz = selDayDate === todayKey ? now.offset : fallbackTz;
   const zr = currentRec.input?.ziRule || '23';
   const ageSel = selYear - c.birthYear + 1;
   if (selDyIdx > c.daYun.length) selDyIdx = c.daYun.length;
@@ -3163,7 +3380,6 @@ function renderFine() {
   const curFm = flowMonths[selMonthIdx];
 
   const flowDays = getFlowDaysForMonth(curFm, c.dayGan, c.hiddenTen, tz);
-  const todayKey = dateKeyOf(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
   let curFd = flowDays.find(d => d.dateKey === selDayDate);
   if (!curFd) {
     curFd = flowDays.find(d => d.dateKey === todayKey) || flowDays[0];
@@ -3228,16 +3444,22 @@ function renderFine() {
   const subHintLabels = ['大運', '流年', ...extraNames].join('／');
 
   const flowYears = [];
-  let fyStart, fyCount;
+  let fyStart, fyEnd;
   if (selDyIdx === 0) {
     fyStart = c.birthYear;
-    fyCount = Math.max(1, c.firstDaYunYear - c.birthYear);
+    fyEnd = Math.max(fyStart, c.firstDaYunYear - 1);
+    const firstStep = c.daYun[0];
+    if (firstStep && selYear === firstStep.year && selDayDate < getDaYunStartKey(c, firstStep)) fyEnd = firstStep.year;
   } else {
-    fyStart = c.daYun[selDyIdx - 1].year;
-    fyCount = 10;
+    const selectedStep = c.daYun[selDyIdx - 1];
+    fyStart = selectedStep.year;
+    fyEnd = fyStart + 9;
+    const nextStep = c.daYun[selDyIdx];
+    if (nextStep && selYear === nextStep.year && selDayDate < getDaYunStartKey(c, nextStep)) fyEnd = nextStep.year;
   }
-  for (let i = 0; i < fyCount; i++) {
-    const yr = fyStart + i;
+  if (selYear < fyStart) fyStart = selYear;
+  if (selYear > fyEnd) fyEnd = selYear;
+  for (let yr = fyStart; yr <= fyEnd; yr++) {
     const gz = i2gz(((yr - 4) % 60 + 60) % 60);
     flowYears.push({
       year: yr, gz,
@@ -3369,14 +3591,14 @@ function renderFine() {
       ${showFlowDay ? `
       <div class="fp-bar" style="border-radius:0;background:#686b78;">
         <span>點選流日切換細盤（${curFm.gz}月 ${curFm.jieName}起 ${flowDays.length}日）</span>
-        <span>${curFd ? `已選 ${curFd.y}/${curFd.m}/${curFd.d}（${curFd.lunarShort}）` : ''}</span>
+        <span>${curFd ? `已選 ${curFd.y}/${curFd.m}/${curFd.d}（${curFd.lunarShort}${curFd.isJieBeforeEndDate ? '・交節前' : ''}）` : ''}</span>
       </div>
       <div class="strip-wrap">
         <div class="strip-row">
           <div class="strip-lbl">流日</div>
           ${flowDays.map(d => `
           <div class="strip-item${selDayDate === d.dateKey ? ' active' : ''}" onclick="selectFlowDay('${d.dateKey}')">
-            <div class="top-meta">${d.m}/${d.d}</div>
+            <div class="top-meta">${d.m}/${d.d}${d.isJieBeforeEndDate ? '<br>交節前' : ''}</div>
             <div class="gz-box">
               <div class="line"><span class="ch wx-${d.gWx}">${d.g}</span><span class="tg">${d.gTg}</span></div>
               <div class="line"><span class="ch wx-${d.zWx}">${d.z}</span><span class="tg">${d.zTg}</span></div>
@@ -3477,7 +3699,7 @@ function renderAI() {
   const minY = c.birthYear;
   const maxY = c.birthYear + 100;
   if (!aiTargetYear || aiTargetYear < minY || aiTargetYear > maxY) {
-    aiTargetYear = Math.max(minY, Math.min(maxY, new Date().getFullYear()));
+    aiTargetYear = Math.max(minY, Math.min(maxY, getCurrentMoment().y));
   }
 
   const selEl = document.getElementById('selAiYear');
@@ -3537,7 +3759,7 @@ function updateAiYearMeta() {
   if (metaEl) {
     metaEl.innerHTML = `選定焦點：${aiTargetYear}年（虛歲 ${age} 歲）｜流年 <span class="wx-${GAN_WX[g2i(lnGz[0])]}">${lnGz[0]}</span><span class="wx-${ZHI_WX[z2i(lnGz[1])]}">${lnGz[1]}</span>（${lnTen}）｜對應大運：${dy.label}`;
   }
-  const nowY = new Date().getFullYear();
+  const nowY = getCurrentMoment().y;
   document.getElementById('qYrPrev')?.classList.toggle('active', aiTargetYear === nowY - 1);
   document.getElementById('qYrCur')?.classList.toggle('active', aiTargetYear === nowY);
   document.getElementById('qYrNext')?.classList.toggle('active', aiTargetYear === nowY + 1);
@@ -3558,7 +3780,7 @@ function onAiYearChange() {
 function setAiQuickYear(offset) {
   if (!currentRec) return;
   const c = currentRec.computed;
-  const y = new Date().getFullYear() + offset;
+  const y = getCurrentMoment().y + offset;
   aiTargetYear = Math.max(c.birthYear, Math.min(c.birthYear + 100, y));
   const selEl = document.getElementById('selAiYear');
   if (selEl) selEl.value = String(aiTargetYear);
@@ -3632,7 +3854,7 @@ function buildOfflineStrategyReading(rec, targetYear) {
   const an = c.analysis;
   const dw = GAN_WX[c.dayGan];
   const dayG = GAN[c.dayGan];
-  const yr = targetYear || aiTargetYear || new Date().getFullYear();
+  const yr = targetYear || aiTargetYear || getCurrentMoment().y;
   const dyInfo = getDaYunForYear(c, yr);
   const curLnGz = i2gz(((yr - 4) % 60 + 60) % 60);
   const curLnTen = tenGod(c.dayGan, g2i(curLnGz[0]));
@@ -3708,7 +3930,7 @@ async function generateAIReading() {
   if (!currentRec) return;
   const c = currentRec.computed;
   const an = c.analysis;
-  const targetY = aiTargetYear || new Date().getFullYear();
+  const targetY = aiTargetYear || getCurrentMoment().y;
   const dyInfo = getDaYunForYear(c, targetY);
   const curLnGz = i2gz(((targetY - 4) % 60 + 60) % 60);
   const curLnTen = tenGod(c.dayGan, g2i(curLnGz[0]));
@@ -3735,7 +3957,12 @@ async function generateAIReading() {
 ## 5. 五行能量調頻建議
 （第五維度需具體涵蓋：環境、色彩、社交、作息、決策五項建議）`;
 
-  const dyListTxt = c.daYun.map(s => `${s.age}歲(${s.year}年起) ${s.gz}(${s.ten})`).join('、');
+  const dyListTxt = c.daYun.map(s => {
+    const [startY, startM, startD] = getDaYunStartKey(c, s).split('-').map(Number);
+    return `${s.age}歲(${s.year}年起；${startY}/${startM}/${startD}交運) ${s.gz}(${s.ten})`;
+  }).join('、');
+  const firstStartKey = c.daYun.length ? getDaYunStartKey(c, c.daYun[0]) : '';
+  const [firstStartY, firstStartM, firstStartD] = firstStartKey ? firstStartKey.split('-').map(Number) : [c.firstDaYunYear, c.firstDaYunMonth || c.startCalMonth, c.firstDaYunDay || c.birthDay];
 
   const userQuery = `請為以下命盤撰寫現代人生戰略解盤報告，並在第 4 維度重點剖析使用者指定的「${targetY}年」大運與流年節奏：
 - 性別：${currentRec.input.gender === 'M' ? '男（元男）' : '女（元女）'}
@@ -3747,8 +3974,8 @@ async function generateAIReading() {
 - 日主強弱：${an.level}（${an.deLingTxt}；${an.deDiTxt}；${an.deShiTxt}）
 - 調候與喜忌：${an.tiaoHou} 喜用參考：${an.xi.join('、')}；忌神參考：${an.ji.join('、')}
 - 格局：${an.patName}（${an.patDesc}）
-- 起運：出生後 ${c.startY}年${c.startM}月${c.startD}日 起運（${c.forward ? '順排' : '逆排'}）
-- 八步大運：${dyListTxt}
+- 起運：出生後 ${c.startY}年${c.startM}月${Math.round(c.startD)}日 起運（${c.forward ? '順排' : '逆排'}）；首運精確交運日 ${firstStartY}/${firstStartM}/${firstStartD}
+- ${c.daYun.length}步大運（含各步精確交運年月日）：${dyListTxt}
 - 使用者指定解盤年份：${targetY}年（虛歲 ${ageAtY} 歲），流年 ${curLnGz}（${curLnTen}），對應大運：${dyInfo.label}`;
 
   try {
@@ -3993,7 +4220,7 @@ function renderSynastry() {
   const cacheKey = getSynReadingKey(recA.id, recB.id, synRelType, synYear);
   const savedReading = synReadings[cacheKey];
 
-  const nowY = new Date().getFullYear();
+  const nowY = getCurrentMoment().y;
   let synYearOpts = '';
   for (let y = nowY - 10; y <= nowY + 20; y++) {
     const gz = i2gz(((y - 4) % 60 + 60) % 60);
@@ -4113,9 +4340,9 @@ function renderSynastry() {
       </div>
 
       <div class="syn-tag-box">
-        <div><strong>• 五行能量互補：</strong>${syn.wxCompSummary}</div>
+        <div><strong>• 五行能量互補：</strong>${escapeHtml(syn.wxCompSummary)}</div>
         <div><strong>• 日柱核心磁場：</strong>天干「${syn.dayGanRel}」；地支「${syn.dayZhiRel.tags.join('、')}」。</div>
-        <div><strong>• 跨盤神煞互映：</strong>${syn.mutualStars.length ? syn.mutualStars.join('；') : '以務實互動與日常溝通累積信任為主。'}</div>
+        <div><strong>• 跨盤神煞互映：</strong>${syn.mutualStars.length ? syn.mutualStars.map(escapeHtml).join('；') : '以務實互動與日常溝通累積信任為主。'}</div>
       </div>
     </div>
 
