@@ -3846,18 +3846,31 @@ function syncAiYearFromFine() {
   showToast(`已同步細盤流年：${aiTargetYear}年`);
 }
 
+// 使用穩定版 Gemini 模型；避免依賴較舊的 preview 型號。
+const GEMINI_MODEL = 'gemini-flash-lite-latest';
+
 async function fetchGeminiWithBackoff(payload) {
   let savedKey = "";
   try { savedKey = (localStorage.getItem('bazi_custom_gemini_key') || '').trim(); } catch (e) {}
-  const apiKey = savedKey || "";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+  const apiKey = savedKey.replace(/^['"]|['"]$/g, '').trim();
+  if (!apiKey) {
+    const keyErr = new Error('尚未設定 Gemini API Key。請先按「⚙️ 金鑰」輸入並儲存。');
+    keyErr.noRetry = true;
+    throw keyErr;
+  }
+
+  // Google 建議以 x-goog-api-key 標頭傳遞金鑰，避免金鑰出現在 URL、記錄或分析資料中。
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
   const delays = [1000, 2000, 4000];
 
   for (let i = 0; i <= delays.length; i++) {
     try {
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
         body: JSON.stringify(payload)
       });
 
@@ -3866,9 +3879,16 @@ async function fetchGeminiWithBackoff(payload) {
       try { data = JSON.parse(rawText); } catch (e) {}
 
       if (!res.ok) {
-        const apiMsg = data?.error?.message || rawText.slice(0, 160) || res.statusText;
-        const err = new Error(`HTTP ${res.status}：${apiMsg}`);
+        const contentType = res.headers.get('content-type') || '';
+        let apiMsg = data?.error?.message || data?.message || '';
+        if (!apiMsg && contentType.includes('text/html')) {
+          apiMsg = 'Google API 閘道回傳 HTML 錯誤頁，請檢查網絡／VPN／代理設定，並確認 API Key 及 Gemini API 專案設定。';
+        }
+        if (!apiMsg) apiMsg = rawText.slice(0, 500) || res.statusText || '未知 API 錯誤';
+        const err = new Error(`HTTP ${res.status}（${data?.error?.status || 'API_ERROR'}）：${apiMsg}`);
         err.status = res.status;
+        err.apiStatus = data?.error?.status || '';
+        err.contentType = contentType;
         if (res.status !== 429 && res.status < 500) {
           err.noRetry = true;
           throw err;
@@ -4029,7 +4049,7 @@ async function generateAIReading() {
 
   try {
     const text = await fetchGeminiWithBackoff({
-      contents: [{ parts: [{ text: userQuery }] }],
+      contents: [{ role: 'user', parts: [{ text: userQuery }] }],
       systemInstruction: { parts: [{ text: systemPrompt }] }
     });
     currentRec.reading = text;
@@ -4044,10 +4064,12 @@ async function generateAIReading() {
     showToast(`${targetY} 年解盤完成並已存入記錄`);
   } catch (e) {
     const errMsg = e?.message || '網路連線或服務異常';
-    const isAuthIssue = e?.status === 400 || e?.status === 401 || e?.status === 403;
+    const isAuthIssue = e?.status === 401 || e?.status === 403;
     const hint = isAuthIssue
-      ? '若您是將檔案下載到手機／電腦本機開啟，系統無法自動提供金鑰，請點右上角「⚙️ 金鑰」填入您的 Gemini API Key，或直接使用下方離線戰略引擎。'
-      : '可能是網路暫時不穩或服務流量較高，請稍後重試，或先使用離線戰略引擎。';
+      ? 'API Key 未獲接受或專案沒有 Gemini API 權限。請確認 Key 來自 Google AI Studio、未被限制錯誤 API，且 Gemini API 已啟用。'
+      : e?.status === 400
+        ? 'HTTP 400 代表請求參數或 API 閘道拒絕請求，不一定是 Key 錯誤。請查看上方完整原因；若是 HTML 錯誤頁，請暫停 VPN／代理或改用另一個網絡測試。'
+        : '可能是網絡暫時不穩或服務流量較高，請稍後重試，或先使用離線戰略引擎。';
     outEl.innerHTML = `
       <div class="err-box">
         <div style="font-weight:700;margin-bottom:4px;">AI 解盤生成失敗</div>
@@ -4556,7 +4578,7 @@ async function generateAISynastryReading() {
 
   try {
     const text = await fetchGeminiWithBackoff({
-      contents: [{ parts: [{ text: userQuery }] }],
+      contents: [{ role: 'user', parts: [{ text: userQuery }] }],
       systemInstruction: { parts: [{ text: systemPrompt }] }
     });
     const key = getSynReadingKey(recA.id, recB.id, synRelType, synYear);
