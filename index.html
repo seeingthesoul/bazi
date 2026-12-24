@@ -856,8 +856,23 @@ body {
   .strip-item .ch { font-size: 14px; }
 }
 </style>
+<!-- Google Tag Manager -->
+<script>
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PLF7VKWX');
+</script>
+<!-- End Google Tag Manager -->
+<!-- GA4 Measurement ID G-LL0PHBLDFS must be configured as a Google tag in the GTM container. -->
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PLF7VKWX"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
 
 <!-- 頂部導覽列 -->
 <div class="appbar">
@@ -2200,7 +2215,16 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
+// Privacy-safe analytics events: never send birth data, chart contents, names, or API keys.
+function trackAnalyticsEvent(eventName, params = {}) {
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: eventName, ...params });
+}
+
 function switchTab(t) {
+  if (t === 'fine') trackAnalyticsEvent('fine_chart_view');
+  else if (t === 'synastry') trackAnalyticsEvent('synastry_view');
+  else if (t === 'ai') trackAnalyticsEvent('ai_tab_view');
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.t === t));
   document.querySelectorAll('.panel').forEach(x => x.classList.toggle('active', x.id === 'p-' + t));
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -2722,6 +2746,7 @@ function findSiZhuCandidatesCore({ yg, yz, mg, mz, dg, dz, hg, hz, unknownHour: 
 }
 
 function searchSiZhuCandidates() {
+  trackAnalyticsEvent('reverse_search');
   const yg = +document.getElementById('szYG').value, yz = +document.getElementById('szYZ').value;
   const mg = +document.getElementById('szMG').value, mz = +document.getElementById('szMZ').value;
   const dg = +document.getElementById('szDG').value, dz = +document.getElementById('szDZ').value;
@@ -2851,6 +2876,7 @@ function computeBaZi(input) {
 
 function submitChart() {
   if (!validateAll()) return;
+  trackAnalyticsEvent('chart_start', { input_method: inputMode });
   const unk = document.getElementById('chkUnknownHour').checked;
   const tzSetting = document.getElementById('inpTz').value;
   const useTST = (!unk && inputMode !== 'sizhu') ? document.getElementById('chkUseTST').checked : false;
@@ -2911,6 +2937,7 @@ function submitChart() {
   persistLocalFallback();
   window.saveRecordToCloud?.(rec);
   loadRecord(rec, 'chart');
+  trackAnalyticsEvent('chart_success', { input_method: inputMode });
   showToast('排盤完成並已自動儲存記錄');
 }
 
@@ -4009,6 +4036,7 @@ async function generateAIReading() {
     currentRec.readingYear = targetY;
     currentRec.readingAt = Date.now();
     currentRec.updatedAt = Date.now();
+    trackAnalyticsEvent('ai_reading', { reading_type: 'bazi' });
     persistLocalFallback();
     window.saveRecordToCloud?.(currentRec);
     renderAI();
@@ -4533,6 +4561,7 @@ async function generateAISynastryReading() {
     });
     const key = getSynReadingKey(recA.id, recB.id, synRelType, synYear);
     synReadings[key] = { text, at: Date.now() };
+    trackAnalyticsEvent('ai_reading', { reading_type: 'synastry' });
     persistSynastryReadings();
     renderSynastry();
     showToast('AI 雙人合盤報告已完成並儲存');
@@ -4915,6 +4944,7 @@ function confirmDeleteRecord() {
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
 function exportJSON() {
+  trackAnalyticsEvent('chart_export');
   if (!records.length) { showToast('目前沒有可匯出的記錄'); return; }
   const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
