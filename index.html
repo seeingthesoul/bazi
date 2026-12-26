@@ -855,6 +855,20 @@ body {
   .strip-item { min-width: 40px; }
   .strip-item .ch { font-size: 14px; }
 }
+
+/* Supabase account and private cloud sync */
+.account-bar{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:9px 12px;border:1px solid var(--line,#d9ded8);border-radius:12px;background:rgba(255,255,255,.72);font-size:12px;color:var(--muted,#68756b);}
+.account-bar .account-spacer{flex:1}.account-bar button{font:inherit;padding:6px 10px;border:1px solid var(--line,#d9ded8);border-radius:8px;background:#fff;color:inherit;cursor:pointer}
+.auth-modal{position:fixed;inset:0;background:rgba(20,28,24,.42);display:none;align-items:center;justify-content:center;padding:18px;z-index:1000}.auth-modal.show{display:flex}.auth-box{width:min(100%,420px);background:#fff;border-radius:18px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.18);color:#344238}.auth-box h2{font-size:20px;margin:0 0 6px}.auth-box p{font-size:13px;line-height:1.6;color:#68756b;margin:0 0 16px}.auth-box label{display:block;font-size:13px;margin:12px 0 5px}.auth-box input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d6ddd6;border-radius:9px;font:inherit}.auth-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.auth-actions button{flex:1;min-width:110px;padding:10px;border:1px solid #cbd5cc;border-radius:9px;background:#f7f8f5;color:#344238;cursor:pointer}.auth-actions .primary{background:#536b59;color:white;border-color:#536b59}.auth-status{font-size:12px;min-height:18px;margin-top:10px;color:#68756b}.auth-close{float:right;border:0;background:transparent;font-size:20px;cursor:pointer;color:#68756b}
+
+/* 帳戶入口收納於頂部工具列，避免額外佔用一整行 */
+.account-iconbtn { white-space:nowrap; }
+.appbar-actions { flex-wrap:wrap; }
+@media (max-width:560px) {
+  .appbar { align-items:flex-start; gap:8px; }
+  .appbar-actions { gap:5px; }
+  .appbar-actions .iconbtn { padding:7px 8px; font-size:12px; }
+}
 </style>
 <!-- Google Tag Manager -->
 <script>
@@ -884,8 +898,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button class="iconbtn" onclick="switchTab('input')" title="新增排盤">＋排盤</button>
     <button class="iconbtn" onclick="exportJSON()" title="匯出 JSON 備份">⬇匯出</button>
     <button class="iconbtn" onclick="document.getElementById('importFile').click()" title="匯入 JSON 備份">⬆匯入</button>
+    <button class="iconbtn account-iconbtn" type="button" onclick="openAuthModal()" id="accountAction" title="本機模式：記錄只保存在此裝置">帳戶</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
   </div>
+</div>
+<div class="account-bar" id="accountBar" aria-hidden="true" style="display:none">
+  <span id="accountStatus">本機模式：記錄只保存在此裝置</span>
 </div>
 
 <!-- 主分頁切換 -->
@@ -1270,94 +1288,168 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </div>
 
+<!-- Supabase 帳戶登入／註冊 -->
+<div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-box">
+    <button class="auth-close" type="button" onclick="closeAuthModal()" aria-label="關閉">×</button>
+    <h2 id="authTitle">玄應帳戶</h2>
+    <p id="authIntro">登入後可將你選擇的命盤記錄保存至私人雲端，並在其他裝置同步。未登入時，資料只保存在本機。</p>
+    <label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+    <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="至少 6 位字元">
+    <div class="auth-actions">
+      <button class="primary" type="button" onclick="signInWithEmailUI()">登入</button>
+      <button type="button" onclick="signUpWithEmailUI()">註冊</button>
+      <button type="button" onclick="signInWithGoogleUI()">Google 登入</button>
+    </div>
+    <div class="auth-actions" id="signedInActions" style="display:none"><button type="button" onclick="importLocalRecordsToCloud()">將本機記錄匯入雲端</button><button type="button" onclick="signOutUI()">登出</button></div>
+    <div class="auth-status" id="authStatus" aria-live="polite"></div>
+  </div>
+</div>
+
 <!-- Toast 提示 -->
 <div class="toast" id="toast"></div>
 
 <script type="module">
-/* ============================================================================
-   Firebase Firestore 雲端同步模組（遵循嚴格路徑與先登入後查詢規則）
-   ============================================================================ */
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-const appId = typeof __app_id !== 'undefined' ? __app_id : 'bazi-strategy-app';
-let db = null;
-let auth = null;
+/* Supabase Auth + private per-user BaZi records. Local storage remains the default. */
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const SUPABASE_URL = "https://onwdgvtfcduxbwkykqzg.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_JHFxydmKtJxEvQZsUiLbiA_v1ndPJb-";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
 let currentUser = null;
-let unsubscribeRecords = null;
+let cloudRecordIds = new Set();
+let cloudReady = false;
+let loadingCloud = false;
+const TABLE = 'bazi_charts';
 
-async function initCloudStorage() {
-  try {
-    if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-      window.cloudReady = false;
-      return;
-    }
-    const firebaseConfig = JSON.parse(__firebase_config);
-    const app = initializeApp(firebaseConfig);
-    db = getFirestore(app);
-    auth = getAuth(app);
-
-    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-      await signInWithCustomToken(auth, __initial_auth_token);
-    } else {
-      await signInAnonymously(auth);
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      if (!user) return;
-      window.cloudReady = true;
-      subscribeUserRecords(user.uid);
-    });
-  } catch (err) {
-    console.warn("Cloud storage init fallback to local:", err);
-    window.cloudReady = false;
+function setAuthMessage(message) {
+  const el = document.getElementById('authStatus');
+  if (el) el.textContent = message || '';
+}
+function refreshAccountUI() {
+  const status = document.getElementById('accountStatus');
+  const action = document.getElementById('accountAction');
+  const signed = document.getElementById('signedInActions');
+  if (!status || !action) return;
+  if (currentUser) {
+    status.textContent = `已登入：${currentUser.email || 'Google 帳戶'} · 私人雲端同步已啟用`;
+    action.textContent = '帳戶 ✓';
+    action.title = status.textContent;
+    if (signed) signed.style.display = 'flex';
+  } else {
+    status.textContent = '本機模式：記錄只保存在此裝置';
+    action.textContent = '帳戶';
+    action.title = status.textContent + '；點擊登入／註冊';
+    if (signed) signed.style.display = 'none';
   }
 }
-
-function subscribeUserRecords(uid) {
-  if (!db || !uid) return;
-  if (unsubscribeRecords) unsubscribeRecords();
-  const colRef = collection(db, 'artifacts', appId, 'users', uid, 'bazi_records');
-  unsubscribeRecords = onSnapshot(colRef, (snapshot) => {
-    const arr = [];
-    snapshot.forEach((docSnap) => {
-      const d = docSnap.data();
-      if (d && d.id) arr.push(d);
+async function loadCloudRecords() {
+  if (!currentUser || loadingCloud) return;
+  loadingCloud = true;
+  try {
+    const { data, error } = await supabase.from(TABLE).select('id,record,updated_at').eq('user_id', currentUser.id);
+    if (error) throw error;
+    const cloudRecords = (data || []).map(row => row.record).filter(r => r && r.id);
+    cloudRecordIds = new Set(cloudRecords.map(r => r.id));
+    // Merge rather than replace: local-only records are never uploaded automatically.
+    const byId = new Map((Array.isArray(records) ? records : []).map(r => [r.id, r]));
+    cloudRecords.forEach(remote => {
+      const local = byId.get(remote.id);
+      if (!local || (remote.updatedAt || 0) >= (local.updatedAt || 0)) byId.set(remote.id, remote);
     });
-    arr.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-    if (typeof window.onCloudRecordsUpdated === 'function') {
-      window.onCloudRecordsUpdated(arr);
-    } else {
-      window._pendingCloudRecords = arr;
+    records = [...byId.values()].sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    persistLocalFallback();
+    if (currentRec) {
+      const latest = records.find(r => r.id === currentRec.id);
+      if (latest) currentRec = latest;
     }
-  }, (error) => {
-    console.warn("Firestore snapshot error:", error);
-  });
+    renderHistory(); renderSynastry();
+    cloudReady = true;
+    setAuthMessage(`已載入 ${cloudRecords.length} 筆雲端記錄；本機記錄仍保留。`);
+  } catch (err) {
+    console.error('Supabase load failed:', err);
+    setAuthMessage('雲端讀取失敗，請檢查資料表及 RLS 設定。');
+  } finally { loadingCloud = false; }
 }
-
 window.saveRecordToCloud = async function(rec) {
-  if (!db || !currentUser) return;
+  if (!currentUser || !rec?.id) return;
   try {
-    const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'bazi_records', rec.id);
-    await setDoc(docRef, rec);
-  } catch (err) {
-    console.warn("Save to cloud failed:", err);
-  }
+    const { error } = await supabase.from(TABLE).upsert({
+      user_id: currentUser.id, id: rec.id, record: rec,
+      updated_at: new Date(rec.updatedAt || Date.now()).toISOString()
+    }, { onConflict: 'user_id,id' });
+    if (error) throw error;
+    cloudRecordIds.add(rec.id);
+  } catch (err) { console.error('Supabase save failed:', err); showToast('雲端儲存失敗，資料仍保留在本機'); }
 };
-
 window.deleteRecordFromCloud = async function(id) {
-  if (!db || !currentUser) return;
+  if (!currentUser || !cloudRecordIds.has(id)) return;
   try {
-    const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'bazi_records', id);
-    await deleteDoc(docRef);
-  } catch (err) {
-    console.warn("Delete from cloud failed:", err);
+    const { error } = await supabase.from(TABLE).delete().eq('user_id', currentUser.id).eq('id', id);
+    if (error) throw error;
+    cloudRecordIds.delete(id);
+  } catch (err) { console.error('Supabase delete failed:', err); showToast('雲端刪除失敗，請稍後重試'); }
+};
+window.openAuthModal = function() {
+  const modal = document.getElementById('authModal');
+  if (modal) modal.classList.add('show');
+  setAuthMessage(currentUser ? '已登入。你可以選擇匯入本機記錄，或登出。' : '請登入或建立帳戶。');
+};
+window.closeAuthModal = function() { document.getElementById('authModal')?.classList.remove('show'); };
+window.signInWithEmailUI = async function() {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  if (!email || !password) return setAuthMessage('請輸入 Email 及密碼。');
+  setAuthMessage('正在登入…');
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  setAuthMessage(error ? error.message : '登入成功。');
+};
+window.signUpWithEmailUI = async function() {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  if (!email || password.length < 6) return setAuthMessage('請輸入有效 Email，密碼至少 6 位。');
+  setAuthMessage('正在建立帳戶…');
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: 'https://seeingthesoul.github.io/bazi/' } });
+  setAuthMessage(error ? error.message : (data.session ? '註冊成功並已登入。' : '註冊成功。請先到 Email 收取驗證信，再登入。'));
+};
+window.signInWithGoogleUI = async function() {
+  setAuthMessage('正在前往 Google 登入…');
+  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: 'https://seeingthesoul.github.io/bazi/' } });
+  if (error) setAuthMessage(error.message);
+};
+window.signOutUI = async function() {
+  const { error } = await supabase.auth.signOut();
+  setAuthMessage(error ? error.message : '已登出；本機記錄不會被刪除。');
+};
+window.importLocalRecordsToCloud = async function() {
+  if (!currentUser) return setAuthMessage('請先登入。');
+  const localOnly = records.filter(r => r?.id && !cloudRecordIds.has(r.id));
+  if (!localOnly.length) return setAuthMessage('沒有尚未匯入的本機記錄。');
+  if (!confirm(`確定將 ${localOnly.length} 筆本機記錄匯入你的私人雲端？這些資料只會存入目前登入的帳戶。`)) return;
+  setAuthMessage(`正在匯入 ${localOnly.length} 筆記錄…`);
+  let count = 0;
+  for (const rec of localOnly) {
+    await window.saveRecordToCloud(rec);
+    if (cloudRecordIds.has(rec.id)) count++;
   }
+  setAuthMessage(`已匯入 ${count}／${localOnly.length} 筆記錄。`);
 };
 
-initCloudStorage();
+supabase.auth.getSession().then(({ data, error }) => {
+  if (error) console.error(error);
+  currentUser = data?.session?.user || null;
+  refreshAccountUI();
+  if (currentUser) loadCloudRecords();
+});
+supabase.auth.onAuthStateChange((_event, session) => {
+  const nextUser = session?.user || null;
+  const changed = currentUser?.id !== nextUser?.id;
+  currentUser = nextUser;
+  refreshAccountUI();
+  if (changed && currentUser) loadCloudRecords();
+  if (!currentUser) { cloudRecordIds = new Set(); cloudReady = false; }
+});
 </script>
 
 <script>
@@ -2941,10 +3033,83 @@ function submitChart() {
   showToast('排盤完成並已自動儲存記錄');
 }
 
+function restoreRecordToInputForm(rec) {
+  const inp = rec.input || {};
+  const c = rec.computed || {};
+  const mode = ['solar', 'lunar', 'sizhu'].includes(inp.mode) ? inp.mode : 'solar';
+
+  // 還原姓名、備註及性別等輸入設定
+  document.getElementById('inpName').value = rec.name || '';
+  document.getElementById('inpNote').value = rec.note || '';
+  setGender(inp.gender || 'M');
+  setZiRule(inp.ziRule || '23');
+  document.getElementById('chkUnknownHour').checked = !!inp.unknownHour;
+
+  // 還原時區及夏令時間
+  const tzEl = document.getElementById('inpTz');
+  if (tzEl && inp.tzSetting != null) {
+    const wanted = String(inp.tzSetting);
+    if ([...tzEl.options].some(o => o.value === wanted)) tzEl.value = wanted;
+  }
+  manualDst = !!inp.manualDst;
+  const dstBtn = document.getElementById('btnDstToggle');
+  if (dstBtn) {
+    dstBtn.classList.toggle('active', manualDst);
+    dstBtn.setAttribute('aria-pressed', String(manualDst));
+    dstBtn.textContent = manualDst ? '已套用夏令時間（+1 小時）' : '手動套用夏令時間（+1 小時）';
+  }
+
+  // 還原西曆日期及時間
+  ['sYear','sMonth','sDay','sHour','sMin'].forEach((id, i) => {
+    const vals = [inp.y, inp.m, inp.d, inp.h ?? 12, inp.mi ?? 0];
+    document.getElementById(id).value = String(vals[i] ?? '');
+  });
+
+  // 由西曆出生日期換算農曆欄位，讓農曆模式也能直接重現
+  const lunar = solarToLunar(inp.y, inp.m, inp.d);
+  document.getElementById('lYear').value = String(lunar.year ?? lunar.y ?? '');
+  document.getElementById('lMonth').value = String(lunar.month ?? lunar.m ?? '');
+  document.getElementById('lDay').value = String(lunar.day ?? lunar.d ?? '');
+  document.getElementById('lLeap').checked = !!(lunar.isLeap ?? lunar.leap);
+
+  document.getElementById('lHour').value = String(inp.h ?? 12);
+  document.getElementById('lMin').value = String(inp.mi ?? 0);
+
+  // 還原真太陽時設定及經度
+  document.getElementById('chkUseTST').checked = !!inp.useTST;
+  document.getElementById('inpLon').value = String(inp.lon ?? 120);
+  const cityEl = document.getElementById('selTstCity');
+  if (cityEl && inp.cityName) {
+    const cityOption = [...cityEl.options].find(o => o.textContent.includes(inp.cityName) || o.value === inp.cityName);
+    if (cityOption) cityEl.value = cityOption.value;
+  }
+
+  setInputMode(mode);
+  onUnknownHourToggle();
+  onTstToggle();
+  onTimezoneChange();
+
+  // 四柱反查模式：直接還原原命盤四柱選擇
+  if (mode === 'sizhu' && Array.isArray(c.four)) {
+    const ids = ['szYG','szYZ','szMG','szMZ','szDG','szDZ','szHG','szHZ'];
+    const vals = [0,1,2,3].flatMap(i => {
+      const gz = c.four[i];
+      return gz ? [GAN.indexOf(gz[0]), ZHI.indexOf(gz[1])] : [0,0];
+    });
+    ids.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el && vals[i] >= 0) el.value = String(vals[i]);
+    });
+    onSzChange();
+  }
+  validateAll();
+}
+
 function loadRecord(rec, targetTab) {
   currentRec = rec;
   const c = rec.computed;
   const inp = rec.input;
+  restoreRecordToInputForm(rec);
   document.getElementById('hdName').textContent = rec.name;
   const timeTxt = inp.unknownHour ? '時辰不詳' : `${String(inp.h).padStart(2,'0')}:${String(inp.mi).padStart(2,'0')}`;
   const tstTag = c.tstInfo ? `（真太陽時 ${String(c.tstInfo.h).padStart(2,'0')}:${String(c.tstInfo.mi).padStart(2,'0')}）` : '';
@@ -4908,7 +5073,7 @@ function renderHistory() {
 
 function openHistoryRecord(id) {
   const rec = records.find(r => r.id === id);
-  if (rec) loadRecord(rec, 'chart');
+  if (rec) loadRecord(rec, 'input');
 }
 
 function openEditModal(id) {
@@ -5043,10 +5208,6 @@ function initBirthNumberPickers() {
 initControls();
 initBirthNumberPickers();
 loadLocalFallback();
-if (Array.isArray(window._pendingCloudRecords)) {
-  window.onCloudRecordsUpdated(window._pendingCloudRecords);
-  delete window._pendingCloudRecords;
-}
 renderHistory();
 renderSynastry();
 validateAll();
