@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>八字命盤・現代人生戰略排盤</title>
+<title>玄應八字</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2323252d'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='bold'%3E八%3C/text%3E%3C/svg%3E">
 <style>
 /* ============ 基礎重置與字體 ============ */
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -869,6 +870,30 @@ body {
   .appbar-actions { gap:5px; }
   .appbar-actions .iconbtn { padding:7px 8px; font-size:12px; }
 }
+.sql-setup-box {
+  margin-top: 10px;
+  padding: 9px 10px;
+  background: #f5f7fa;
+  border: 1px solid #d4d7de;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+.sql-setup-box pre {
+  margin-top: 6px;
+  padding: 7px 8px;
+  background: #1e2128;
+  color: #e6edf3;
+  border-radius: 6px;
+  font-size: 10.5px;
+  overflow-x: auto;
+  line-height: 1.45;
+  max-height: 150px;
+}
+.ziwei-shared-box {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #d4d7de;
+}
 </style>
 <!-- Google Tag Manager -->
 <script>
@@ -891,14 +916,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- 頂部導覽列 -->
 <div class="appbar">
   <div class="appbar-left">
-    <div class="title" id="hdName">八字命盤・現代人生戰略</div>
+    <div class="title" id="hdName">玄應八字</div>
     <div class="sub" id="hdSub">請輸入生辰排盤或由「記錄」載入</div>
   </div>
   <div class="appbar-actions">
     <button class="iconbtn" onclick="switchTab('input')" title="新增排盤">＋排盤</button>
     <button class="iconbtn" onclick="exportJSON()" title="匯出 JSON 備份">⬇匯出</button>
     <button class="iconbtn" onclick="document.getElementById('importFile').click()" title="匯入 JSON 備份">⬆匯入</button>
-    <button class="iconbtn account-iconbtn" type="button" onclick="openAuthModal()" id="accountAction" title="本機模式：記錄只保存在此裝置">帳戶</button>
+    <button class="iconbtn account-iconbtn" type="button" onclick="openAuthModal()" id="accountAction" title="本機模式：點擊登入玄應帳戶，與「玄應紫微」互通命盤">帳戶</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
   </div>
 </div>
@@ -1241,6 +1266,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <input type="text" class="text-inp" id="searchRec" placeholder="搜尋名稱、備註、年份或干支..." oninput="renderHistory()" style="margin-bottom:10px;">
       <div id="historyList"></div>
+      <div id="ziweiSharedContainer"></div>
     </div>
   </div>
 
@@ -1288,12 +1314,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </div>
 
-<!-- Supabase 帳戶登入／註冊 -->
+<!-- Supabase 帳戶登入／註冊（玄應八字 × 玄應紫微三表互通） -->
 <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="auth-box">
     <button class="auth-close" type="button" onclick="closeAuthModal()" aria-label="關閉">×</button>
     <h2 id="authTitle">玄應帳戶</h2>
-    <p id="authIntro">登入後可將你選擇的命盤記錄保存至私人雲端，並在其他裝置同步。未登入時，資料只保存在本機。</p>
+    <p id="authIntro">登入後與「玄應紫微」共用私人雲端帳戶，兩邊命盤各自獨立保存，可隨時自主選擇是否將任一命盤加入另一個系統。<br>未登入時，資料僅保存在本機。</p>
     <label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
     <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="至少 6 位字元">
     <div class="auth-actions">
@@ -1301,28 +1327,163 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button type="button" onclick="signUpWithEmailUI()">註冊</button>
       <button type="button" onclick="signInWithGoogleUI()">Google 登入</button>
     </div>
-    <div class="auth-actions" id="signedInActions" style="display:none"><button type="button" onclick="importLocalRecordsToCloud()">將本機記錄匯入雲端</button><button type="button" onclick="signOutUI()">登出</button></div>
+    <div class="auth-actions" id="signedInActions" style="display:none">
+      <button type="button" onclick="importLocalRecordsToCloud()">將本機記錄匯入雲端</button>
+      <button type="button" onclick="refreshCloudRecordsUI()">立即重新同步</button>
+      <button type="button" onclick="signOutUI()">登出</button>
+    </div>
     <div class="auth-status" id="authStatus" aria-live="polite"></div>
+    <div class="sql-setup-box" id="sqlSetupBox" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <strong>首次啟用跨系統資料表（ziwei_charts ＋ chart_links）</strong>
+        <button type="button" class="btn-secondary" onclick="copySetupSqlUI()" style="padding:3px 8px;font-size:11px;">📋 複製 SQL</button>
+      </div>
+      <div style="color:#555b66;margin-top:3px;">在 Supabase SQL Editor 貼上執行一次，即可啟用玄應八字與玄應紫微跨系統關聯（不影響原有 <code>bazi_charts</code> 資料）：</div>
+      <pre id="sqlSetupCode"></pre>
+    </div>
   </div>
 </div>
 
 <!-- Toast 提示 -->
 <div class="toast" id="toast"></div>
 
-<script type="module">
-/* Supabase Auth + private per-user BaZi records. Local storage remains the default. */
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+<script>
+(function () {
+/* Supabase Auth + 3-table cross-system architecture: bazi_charts, ziwei_charts, chart_links */
 const SUPABASE_URL = "https://onwdgvtfcduxbwkykqzg.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_JHFxydmKtJxEvQZsUiLbiA_v1ndPJb-";
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
+const TABLE = 'bazi_charts';
+const ZIWEI_TABLE = 'ziwei_charts';
+const LINKS_TABLE = 'chart_links';
+
+const SETUP_TABLES_SQL = `-- 1. 紫微斗數獨立命盤資料表 (ziwei_charts) —— 與 bazi_charts 同級安全設定
+create table if not exists public.ziwei_charts (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  id text not null,
+  record jsonb not null,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, id)
+);
+alter table public.ziwei_charts enable row level security;
+revoke all on table public.ziwei_charts from anon, public;
+grant select, insert, update, delete on table public.ziwei_charts to authenticated;
+
+drop policy if exists "Users manage own ziwei charts" on public.ziwei_charts;
+drop policy if exists "Users can view their own ZiWei records" on public.ziwei_charts;
+drop policy if exists "Users can insert their own ZiWei records" on public.ziwei_charts;
+drop policy if exists "Users can update their own ZiWei records" on public.ziwei_charts;
+drop policy if exists "Users can delete their own ZiWei records" on public.ziwei_charts;
+
+create policy "Users can view their own ZiWei records"
+  on public.ziwei_charts for select to authenticated
+  using (auth.uid() = user_id);
+create policy "Users can insert their own ZiWei records"
+  on public.ziwei_charts for insert to authenticated
+  with check (auth.uid() = user_id);
+create policy "Users can update their own ZiWei records"
+  on public.ziwei_charts for update to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+create policy "Users can delete their own ZiWei records"
+  on public.ziwei_charts for delete to authenticated
+  using (auth.uid() = user_id);
+
+-- 2. 跨系統命盤關聯表 (chart_links) —— 與 bazi_charts 同級安全設定
+create table if not exists public.chart_links (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  id text not null,
+  bazi_chart_id text not null,
+  ziwei_chart_id text not null,
+  source_system text not null default 'bazi',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, id),
+  unique (user_id, bazi_chart_id, ziwei_chart_id)
+);
+alter table public.chart_links enable row level security;
+revoke all on table public.chart_links from anon, public;
+grant select, insert, update, delete on table public.chart_links to authenticated;
+
+drop policy if exists "Users manage own chart links" on public.chart_links;
+drop policy if exists "Users can view their own chart links" on public.chart_links;
+drop policy if exists "Users can insert their own chart links" on public.chart_links;
+drop policy if exists "Users can update their own chart links" on public.chart_links;
+drop policy if exists "Users can delete their own chart links" on public.chart_links;
+
+create policy "Users can view their own chart links"
+  on public.chart_links for select to authenticated
+  using (auth.uid() = user_id);
+create policy "Users can insert their own chart links"
+  on public.chart_links for insert to authenticated
+  with check (auth.uid() = user_id);
+create policy "Users can update their own chart links"
+  on public.chart_links for update to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+create policy "Users can delete their own chart links"
+  on public.chart_links for delete to authenticated
+  using (auth.uid() = user_id);`;
+
+let supabase = null;
+let initPromise = null;
 let currentUser = null;
 let cloudRecordIds = new Set();
+let sharedZiweiRecords = [];
+let chartLinks = [];
 let cloudReady = false;
 let loadingCloud = false;
-const TABLE = 'bazi_charts';
+let ziweiTableMissing = false;
+let linksTableMissing = false;
 
+const sqlCodeEl = document.getElementById('sqlSetupCode');
+if (sqlCodeEl) sqlCodeEl.textContent = SETUP_TABLES_SQL;
+
+async function ensureClient() {
+  if (supabase) return supabase;
+  if (!initPromise) {
+    initPromise = import("https://esm.sh/@supabase/supabase-js@2")
+      .then(mod => {
+        supabase = mod.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+        supabase.auth.getSession().then(({ data, error }) => {
+          if (error) console.error(error);
+          currentUser = data?.session?.user || null;
+          refreshAccountUI();
+          if (currentUser) loadCloudRecords();
+        });
+        supabase.auth.onAuthStateChange((_event, session) => {
+          const nextUser = session?.user || null;
+          const changed = currentUser?.id !== nextUser?.id;
+          currentUser = nextUser;
+          refreshAccountUI();
+          if (changed && currentUser) loadCloudRecords();
+          if (!currentUser) {
+            cloudRecordIds = new Set();
+            sharedZiweiRecords = [];
+            chartLinks = [];
+            ziweiTableMissing = false;
+            linksTableMissing = false;
+            cloudReady = false;
+            refreshAccountUI();
+            if (typeof renderHistory === 'function') renderHistory();
+          }
+        });
+        return supabase;
+      })
+      .catch(() => null);
+  }
+  return initPromise;
+}
+
+function isMissingTableError(err) {
+  const code = String(err?.code || '');
+  const msg = String(err?.message || '').toLowerCase();
+  return code === '42P01' || code === 'PGRST205' || msg.includes('does not exist') || msg.includes('could not find the table');
+}
+function makeLinkId(baziChartId, ziweiChartId) {
+  return `${baziChartId}__${ziweiChartId}`;
+}
 function setAuthMessage(message) {
   const el = document.getElementById('authStatus');
   if (el) el.textContent = message || '';
@@ -1331,28 +1492,60 @@ function refreshAccountUI() {
   const status = document.getElementById('accountStatus');
   const action = document.getElementById('accountAction');
   const signed = document.getElementById('signedInActions');
+  const sqlBox = document.getElementById('sqlSetupBox');
   if (!status || !action) return;
   if (currentUser) {
-    status.textContent = `已登入：${currentUser.email || 'Google 帳戶'} · 私人雲端同步已啟用`;
+    status.textContent = `已登入：${currentUser.email || 'Google 帳戶'} · 玄應雲端（三表互通模式）`;
     action.textContent = '帳戶 ✓';
     action.title = status.textContent;
     if (signed) signed.style.display = 'flex';
   } else {
     status.textContent = '本機模式：記錄只保存在此裝置';
     action.textContent = '帳戶';
-    action.title = status.textContent + '；點擊登入／註冊';
+    action.title = '本機模式：點擊登入玄應帳戶，與「玄應紫微」互通命盤';
     if (signed) signed.style.display = 'none';
   }
+  if (sqlBox) sqlBox.style.display = (currentUser && (ziweiTableMissing || linksTableMissing)) ? 'block' : 'none';
 }
+
+window.getBaziCloudState = function() {
+  return {
+    user: currentUser,
+    cloudRecordIds: [...cloudRecordIds],
+    sharedZiweiRecords: [...sharedZiweiRecords],
+    chartLinks: [...chartLinks],
+    ziweiTableMissing,
+    linksTableMissing
+  };
+};
+window.getLinkedZiweiIdForBazi = function(baziId) {
+  if (!baziId) return null;
+  const hit = chartLinks.find(l => l.bazi_chart_id === baziId);
+  if (hit) return hit.ziwei_chart_id;
+  const fallback = sharedZiweiRecords.find(z => z.input?.sourceBaziId === baziId || z.id === `zw_bz_${baziId}`);
+  return fallback ? fallback.id : null;
+};
+window.getLinkedBaziIdForZiwei = function(ziweiId) {
+  if (!ziweiId) return null;
+  const hit = chartLinks.find(l => l.ziwei_chart_id === ziweiId);
+  if (hit) return hit.bazi_chart_id;
+  const localMatch = (typeof records !== 'undefined' && Array.isArray(records) ? records : []).find(b => b.sourceZiweiId === ziweiId || b.id === `bz_zw_${ziweiId}`);
+  return localMatch ? localMatch.id : null;
+};
+
 async function loadCloudRecords() {
   if (!currentUser || loadingCloud) return;
+  const client = await ensureClient();
+  if (!client) return;
   loadingCloud = true;
+  ziweiTableMissing = false;
+  linksTableMissing = false;
   try {
-    const { data, error } = await supabase.from(TABLE).select('id,record,updated_at').eq('user_id', currentUser.id);
+    // 1. 讀取八字獨立表 (bazi_charts)
+    const { data, error } = await client.from(TABLE).select('id,record,updated_at').eq('user_id', currentUser.id);
     if (error) throw error;
     const cloudRecords = (data || []).map(row => row.record).filter(r => r && r.id);
     cloudRecordIds = new Set(cloudRecords.map(r => r.id));
-    // Merge rather than replace: local-only records are never uploaded automatically.
     const byId = new Map((Array.isArray(records) ? records : []).map(r => [r.id, r]));
     cloudRecords.forEach(remote => {
       const local = byId.get(remote.id);
@@ -1364,62 +1557,241 @@ async function loadCloudRecords() {
       const latest = records.find(r => r.id === currentRec.id);
       if (latest) currentRec = latest;
     }
+
+    // 2. 讀取紫微獨立表 (ziwei_charts)，供使用者選擇是否加入玄應八字
+    const zwRes = await client.from(ZIWEI_TABLE).select('id,record,updated_at').eq('user_id', currentUser.id);
+    if (zwRes.error) {
+      if (isMissingTableError(zwRes.error)) { ziweiTableMissing = true; sharedZiweiRecords = []; }
+    } else {
+      sharedZiweiRecords = (zwRes.data || [])
+        .map(row => row.record)
+        .filter(r => r && r.id && r.input && Number.isFinite(Number(r.input.solarYear)))
+        .sort((a, b) => (b.updatedTs || 0) - (a.updatedTs || 0));
+    }
+
+    // 3. 讀取跨系統關聯表 (chart_links)
+    const lnRes = await client.from(LINKS_TABLE).select('id,bazi_chart_id,ziwei_chart_id,source_system,updated_at').eq('user_id', currentUser.id);
+    if (lnRes.error) {
+      if (isMissingTableError(lnRes.error)) { linksTableMissing = true; chartLinks = []; }
+    } else {
+      chartLinks = Array.isArray(lnRes.data) ? lnRes.data : [];
+    }
+
+    refreshAccountUI();
     renderHistory(); renderSynastry();
     cloudReady = true;
-    setAuthMessage(`已載入 ${cloudRecords.length} 筆雲端記錄；本機記錄仍保留。`);
+    if (ziweiTableMissing || linksTableMissing) {
+      const miss = [ziweiTableMissing ? 'ziwei_charts' : '', linksTableMissing ? 'chart_links' : ''].filter(Boolean).join('、');
+      setAuthMessage(`已載入 ${cloudRecords.length} 筆玄應八字記錄。尚缺資料表：${miss}，執行下方 SQL 後即可與「玄應紫微」雙向自主互通。`);
+    } else {
+      setAuthMessage(`雲端同步完成：${cloudRecords.length} 筆玄應八字、${sharedZiweiRecords.length} 筆玄應紫微，已建立 ${chartLinks.length} 筆跨系統關聯。`);
+    }
   } catch (err) {
     console.error('Supabase load failed:', err);
     setAuthMessage('雲端讀取失敗，請檢查資料表及 RLS 設定。');
   } finally { loadingCloud = false; }
 }
-window.saveRecordToCloud = async function(rec) {
-  if (!currentUser || !rec?.id) return;
+
+function buildZiweiStubFromBazi(baziRec, existingZiweiId = null) {
+  const inp = baziRec.input || {};
+  const nowTs = baziRec.updatedAt || Date.now();
+  const dt = new Date(nowTs);
+  const tsStr = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+  const zwId = existingZiweiId || baziRec.sourceZiweiId || `zw_bz_${baziRec.id}`;
+  const timeStr = inp.unknownHour ? '時辰不詳' : `${String(inp.h ?? 12).padStart(2,'0')}:${String(inp.mi ?? 0).padStart(2,'0')}`;
+  const solarDisplay = `${inp.y}-${String(inp.m).padStart(2,'0')}-${String(inp.d).padStart(2,'0')} ${timeStr}`;
+  return {
+    id: zwId,
+    createdAt: tsStr,
+    updatedAt: tsStr,
+    updatedTs: nowTs,
+    name: baziRec.name || `${inp.y}-${String(inp.m).padStart(2,'0')}-${String(inp.d).padStart(2,'0')} 命盤`,
+    note: baziRec.note ? `${baziRec.note}（來自玄應八字）` : '來自玄應八字',
+    schoolId: 'sanhe',
+    schoolName: '通行版（三合派）',
+    solarDisplay,
+    lunarDisplay: baziRec.computed?.lunarText || '',
+    needsRecompute: true,
+    input: {
+      mode: inp.mode === 'lunar' ? 'lunar' : 'solar',
+      solarYear: Number(inp.y),
+      solarMonth: Number(inp.m),
+      solarDay: Number(inp.d),
+      hour: inp.unknownHour ? 12 : Number(inp.h ?? 12),
+      minute: inp.unknownHour ? 0 : Number(inp.mi ?? 0),
+      unknownTime: Boolean(inp.unknownHour),
+      gender: inp.gender === 'F' ? 'F' : 'M',
+      ziRule: inp.ziRule === '00' ? '00' : '23',
+      tzSetting: inp.tzSetting != null ? String(inp.tzSetting) : (inp.ianaTz ? `iana:${inp.ianaTz}` : String(inp.tz ?? 8)),
+      manualDst: Boolean(inp.manualDst),
+      useTST: Boolean(inp.useTST),
+      lon: Number.isFinite(Number(inp.lon)) ? Number(inp.lon) : 114.17,
+      cityName: inp.cityName || '',
+      school: 'sanhe',
+      leapMonthRule: 'default',
+      lateZiMode: 'default',
+      sihuaTable: 'default',
+      minorStarMode: 'default',
+      sourceBaziId: baziRec.id
+    },
+    comments: { myComment: '', myCommentAt: '', verifications: [], bookSources: '', bookSourcesAt: '' }
+  };
+}
+
+window.recordBaziZiweiLink = async function(baziChartId, ziweiChartId, sourceSystem = 'bazi') {
+  if (!currentUser || !baziChartId || !ziweiChartId) return false;
+  const client = await ensureClient();
+  if (!client) return false;
+  const id = makeLinkId(baziChartId, ziweiChartId);
+  const nowIso = new Date().toISOString();
+  const localRow = { id, bazi_chart_id: baziChartId, ziwei_chart_id: ziweiChartId, source_system: sourceSystem, updated_at: nowIso };
+  if (!linksTableMissing) {
+    try {
+      const { error } = await client.from(LINKS_TABLE).upsert({
+        user_id: currentUser.id, id,
+        bazi_chart_id: baziChartId, ziwei_chart_id: ziweiChartId,
+        source_system: sourceSystem, updated_at: nowIso
+      }, { onConflict: 'user_id,id' });
+      if (error && isMissingTableError(error)) { linksTableMissing = true; refreshAccountUI(); }
+    } catch (_) {}
+  }
+  const idx = chartLinks.findIndex(l => l.id === id);
+  if (idx >= 0) chartLinks[idx] = localRow;
+  else chartLinks.unshift(localRow);
+  renderHistory();
+  return true;
+};
+
+window.unlinkByBaziId = async function(baziChartId) {
+  if (!currentUser || !baziChartId) return false;
+  const client = await ensureClient();
+  if (!client) return false;
+  if (!linksTableMissing) {
+    try {
+      const { error } = await client.from(LINKS_TABLE).delete()
+        .eq('user_id', currentUser.id)
+        .eq('bazi_chart_id', baziChartId);
+      if (error && isMissingTableError(error)) { linksTableMissing = true; refreshAccountUI(); }
+    } catch (_) {}
+  }
+  chartLinks = chartLinks.filter(l => l.bazi_chart_id !== baziChartId);
+  renderHistory();
+  return true;
+};
+
+window.linkBaziToZiwei = async function(baziRec) {
+  if (!currentUser) return { ok: false, reason: 'not_logged_in' };
+  if (!baziRec?.id) return { ok: false, reason: 'invalid_record' };
+  if (ziweiTableMissing) return { ok: false, reason: 'ziwei_table_missing' };
+  const client = await ensureClient();
+  if (!client) return { ok: false, reason: 'offline' };
   try {
-    const { error } = await supabase.from(TABLE).upsert({
+    await window.saveRecordToCloud(baziRec, { syncToZiwei: false });
+    const linkedZwId = window.getLinkedZiweiIdForBazi(baziRec.id);
+    const existingZw = sharedZiweiRecords.find(z => z.id === linkedZwId) || null;
+    const zwRec = existingZw
+      ? { ...existingZw, name: baziRec.name || existingZw.name, updatedTs: Date.now() }
+      : buildZiweiStubFromBazi(baziRec, linkedZwId);
+
+    const { error } = await client.from(ZIWEI_TABLE).upsert({
+      user_id: currentUser.id, id: zwRec.id, record: zwRec,
+      updated_at: new Date(zwRec.updatedTs || Date.now()).toISOString()
+    }, { onConflict: 'user_id,id' });
+    if (error) {
+      if (isMissingTableError(error)) { ziweiTableMissing = true; refreshAccountUI(); return { ok: false, reason: 'ziwei_table_missing' }; }
+      return { ok: false, reason: error.message || 'ziwei_write_failed' };
+    }
+
+    const idx = sharedZiweiRecords.findIndex(z => z.id === zwRec.id);
+    if (idx >= 0) sharedZiweiRecords[idx] = zwRec;
+    else sharedZiweiRecords.unshift(zwRec);
+
+    await window.recordBaziZiweiLink(baziRec.id, zwRec.id, 'bazi');
+    return { ok: true, ziweiId: zwRec.id };
+  } catch (err) {
+    return { ok: false, reason: err?.message || 'sync_error' };
+  }
+};
+
+window.saveRecordToCloud = async function(rec, opts = {}) {
+  if (!currentUser || !rec?.id) return;
+  const client = await ensureClient();
+  if (!client) return;
+  try {
+    const { error } = await client.from(TABLE).upsert({
       user_id: currentUser.id, id: rec.id, record: rec,
       updated_at: new Date(rec.updatedAt || Date.now()).toISOString()
     }, { onConflict: 'user_id,id' });
     if (error) throw error;
     cloudRecordIds.add(rec.id);
+    if (opts && opts.syncToZiwei === true) {
+      await window.linkBaziToZiwei(rec);
+    }
   } catch (err) { console.error('Supabase save failed:', err); showToast('雲端儲存失敗，資料仍保留在本機'); }
 };
 window.deleteRecordFromCloud = async function(id) {
-  if (!currentUser || !cloudRecordIds.has(id)) return;
+  if (!currentUser) return;
+  const client = await ensureClient();
+  if (!client) return;
   try {
-    const { error } = await supabase.from(TABLE).delete().eq('user_id', currentUser.id).eq('id', id);
-    if (error) throw error;
-    cloudRecordIds.delete(id);
+    if (cloudRecordIds.has(id)) {
+      const { error } = await client.from(TABLE).delete().eq('user_id', currentUser.id).eq('id', id);
+      if (error) throw error;
+      cloudRecordIds.delete(id);
+    }
+    // 刪除八字命盤時一併清理對應的 chart_links 關聯（保留玄應紫微獨立命盤）
+    await window.unlinkByBaziId(id);
   } catch (err) { console.error('Supabase delete failed:', err); showToast('雲端刪除失敗，請稍後重試'); }
+};
+window.refreshCloudRecordsUI = function() { loadCloudRecords(); };
+window.copySetupSqlUI = function() {
+  const ta = document.createElement('textarea');
+  ta.value = SETUP_TABLES_SQL;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast('已複製 ziwei_charts ＋ chart_links 建表 SQL'); }
+  catch (_) { showToast('複製失敗，請手動選取 SQL'); }
+  document.body.removeChild(ta);
 };
 window.openAuthModal = function() {
   const modal = document.getElementById('authModal');
   if (modal) modal.classList.add('show');
-  setAuthMessage(currentUser ? '已登入。你可以選擇匯入本機記錄，或登出。' : '請登入或建立帳戶。');
+  ensureClient();
+  refreshAccountUI();
+  setAuthMessage(currentUser ? '已登入玄應帳戶。兩邊命盤各自獨立，可於「記錄」自主選擇互通。' : '請登入或建立玄應帳戶，與「玄應紫微」自主選擇互通命盤。');
 };
 window.closeAuthModal = function() { document.getElementById('authModal')?.classList.remove('show'); };
 window.signInWithEmailUI = async function() {
+  const client = await ensureClient();
+  if (!client) return setAuthMessage('目前離線或無法連線至 Supabase 服務。');
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   if (!email || !password) return setAuthMessage('請輸入 Email 及密碼。');
   setAuthMessage('正在登入…');
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await client.auth.signInWithPassword({ email, password });
   setAuthMessage(error ? error.message : '登入成功。');
 };
 window.signUpWithEmailUI = async function() {
+  const client = await ensureClient();
+  if (!client) return setAuthMessage('目前離線或無法連線至 Supabase 服務。');
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   if (!email || password.length < 6) return setAuthMessage('請輸入有效 Email，密碼至少 6 位。');
   setAuthMessage('正在建立帳戶…');
-  const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: 'https://seeingthesoul.github.io/bazi/' } });
+  const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: 'https://seeingthesoul.github.io/bazi/' } });
   setAuthMessage(error ? error.message : (data.session ? '註冊成功並已登入。' : '註冊成功。請先到 Email 收取驗證信，再登入。'));
 };
 window.signInWithGoogleUI = async function() {
+  const client = await ensureClient();
+  if (!client) return setAuthMessage('目前離線或無法連線至 Supabase 服務。');
   setAuthMessage('正在前往 Google 登入…');
-  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: 'https://seeingthesoul.github.io/bazi/' } });
+  const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: 'https://seeingthesoul.github.io/bazi/' } });
   if (error) setAuthMessage(error.message);
 };
 window.signOutUI = async function() {
-  const { error } = await supabase.auth.signOut();
+  const client = await ensureClient();
+  if (!client) return;
+  const { error } = await client.auth.signOut();
   setAuthMessage(error ? error.message : '已登出；本機記錄不會被刪除。');
 };
 window.importLocalRecordsToCloud = async function() {
@@ -1430,26 +1802,14 @@ window.importLocalRecordsToCloud = async function() {
   setAuthMessage(`正在匯入 ${localOnly.length} 筆記錄…`);
   let count = 0;
   for (const rec of localOnly) {
-    await window.saveRecordToCloud(rec);
+    await window.saveRecordToCloud(rec, { syncToZiwei: false });
     if (cloudRecordIds.has(rec.id)) count++;
   }
-  setAuthMessage(`已匯入 ${count}／${localOnly.length} 筆記錄。`);
+  setAuthMessage(`已匯入 ${count}／${localOnly.length} 筆玄應八字記錄。`);
 };
 
-supabase.auth.getSession().then(({ data, error }) => {
-  if (error) console.error(error);
-  currentUser = data?.session?.user || null;
-  refreshAccountUI();
-  if (currentUser) loadCloudRecords();
-});
-supabase.auth.onAuthStateChange((_event, session) => {
-  const nextUser = session?.user || null;
-  const changed = currentUser?.id !== nextUser?.id;
-  currentUser = nextUser;
-  refreshAccountUI();
-  if (changed && currentUser) loadCloudRecords();
-  if (!currentUser) { cloudRecordIds = new Set(); cloudReady = false; }
-});
+ensureClient();
+})();
 </script>
 
 <script>
@@ -3027,7 +3387,7 @@ function submitChart() {
 
   records.unshift(rec);
   persistLocalFallback();
-  window.saveRecordToCloud?.(rec);
+  window.saveRecordToCloud?.(rec, { syncToZiwei: false });
   loadRecord(rec, 'chart');
   trackAnalyticsEvent('chart_success', { input_method: inputMode });
   showToast('排盤完成並已自動儲存記錄');
@@ -5008,6 +5368,113 @@ function escapeHtml(s) {
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
+let ziweiSharedCollapsed = true;
+const selectedZiweiImportIds = new Set();
+
+function toggleZiweiSharedBox() {
+  ziweiSharedCollapsed = !ziweiSharedCollapsed;
+  renderHistory();
+}
+
+function toggleZiweiPick(ziweiId, checked) {
+  if (checked) selectedZiweiImportIds.add(ziweiId);
+  else selectedZiweiImportIds.delete(ziweiId);
+  renderHistory();
+}
+
+function selectAllUnaddedZiwei() {
+  const cState = window.getBaziCloudState?.() || {};
+  const zwList = cState.sharedZiweiRecords || [];
+  zwList.forEach(z => {
+    const linkedBzId = window.getLinkedBaziIdForZiwei?.(z.id);
+    if (!(linkedBzId && records.some(r => r.id === linkedBzId))) {
+      selectedZiweiImportIds.add(z.id);
+    }
+  });
+  renderHistory();
+}
+
+function clearZiweiSelection() {
+  selectedZiweiImportIds.clear();
+  renderHistory();
+}
+
+async function batchImportSelectedZiwei() {
+  const ids = [...selectedZiweiImportIds];
+  if (!ids.length) return;
+  let count = 0;
+  for (const id of ids) {
+    const saved = await importSharedZiweiRecord(id, false);
+    if (saved) count++;
+  }
+  renderSynastry();
+  renderHistory();
+  showToast(`已批次加入 ${count} 筆命盤至玄應八字`);
+}
+
+async function importSharedZiweiRecord(ziweiId, openAfter = true) {
+  const cState = window.getBaziCloudState?.();
+  const zRec = (cState?.sharedZiweiRecords || []).find(z => z.id === ziweiId);
+  if (!zRec || !zRec.input) return null;
+
+  const existingBzId = window.getLinkedBaziIdForZiwei?.(zRec.id);
+  if (existingBzId) {
+    const existingLocal = records.find(r => r.id === existingBzId);
+    if (existingLocal) {
+      if (openAfter) loadRecord(existingLocal, 'chart');
+      return existingLocal;
+    }
+  }
+
+  const zi = zRec.input;
+  const y = Number(zi.solarYear);
+  const m = Number(zi.solarMonth);
+  const d = Number(zi.solarDay);
+  const unk = Boolean(zi.unknownTime);
+  const h = unk ? 12 : Number(zi.hour ?? 12);
+  const mi = unk ? 0 : Number(zi.minute ?? 0);
+  const tzSetting = zi.tzSetting != null ? String(zi.tzSetting) : 'iana:Asia/Hong_Kong';
+  const tzInfo = resolveTzForDate(tzSetting, y, m, d, h, mi, Boolean(zi.manualDst));
+  const useTST = !unk && Boolean(zi.useTST);
+  const lon = useTST && Number.isFinite(Number(zi.lon)) ? Number(zi.lon) : tzInfo.offset * 15;
+  const baziInput = {
+    y, m, d, h, mi, unknownHour: unk,
+    tz: tzInfo.offset, tzSetting, ianaTz: tzInfo.iana,
+    isDst: tzInfo.isDst, manualDst: tzInfo.manualDst,
+    gender: zi.gender === 'F' ? 'F' : 'M',
+    ziRule: zi.ziRule === '00' ? '00' : '23',
+    mode: zi.mode === 'lunar' ? 'lunar' : 'solar',
+    useTST, lon, cityName: zi.cityName || ''
+  };
+  const computed = computeBaZi(baziInput);
+  const now = Date.now();
+  const newRec = {
+    id: `bz_zw_${zRec.id}`,
+    sourceZiweiId: zRec.id,
+    name: zRec.name || `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')} 命盤`,
+    note: zRec.note ? `${zRec.note}（來自玄應紫微）` : '來自玄應紫微',
+    input: baziInput,
+    computed,
+    reading: '', readingAt: 0,
+    commentary: '', commentaryAt: 0,
+    feedback: '', feedbackAt: 0,
+    feedbackLogs: [],
+    createdAt: now, updatedAt: now
+  };
+  const existIdx = records.findIndex(r => r.id === newRec.id);
+  if (existIdx >= 0) records[existIdx] = newRec;
+  else records.unshift(newRec);
+  persistLocalFallback();
+  await window.saveRecordToCloud?.(newRec, { syncToZiwei: false });
+  await window.recordBaziZiweiLink?.(newRec.id, zRec.id, 'ziwei');
+  selectedZiweiImportIds.delete(zRec.id);
+  if (openAfter) {
+    loadRecord(newRec, 'chart');
+    showToast(`已將「${newRec.name}」加入玄應八字`);
+  }
+  return newRec;
+}
+
 function renderHistory() {
   const q = (document.getElementById('searchRec')?.value || '').trim().toLowerCase();
   const filtered = records.filter(r => {
@@ -5024,51 +5491,135 @@ function renderHistory() {
     return hay.includes(q);
   });
 
+  const cState = window.getBaziCloudState?.() || { user: null, sharedZiweiRecords: [], chartLinks: [] };
+  const isSignedIn = Boolean(cState.user);
+
   document.getElementById('recCount').textContent = `${filtered.length} / ${records.length} 筆`;
   const listEl = document.getElementById('historyList');
   if (!filtered.length) {
     listEl.innerHTML = `<div style="text-align:center;padding:24px 8px;color:#7a818f;font-size:13px;">尚無符合條件的排盤記錄</div>`;
-    return;
+  } else {
+    listEl.innerHTML = filtered.map(r => {
+      const c = r.computed, inp = r.input;
+      const isCur = currentRec && currentRec.id === r.id;
+      const timeTxt = inp.unknownHour ? '時辰不詳' : `${String(inp.h).padStart(2,'0')}:${String(inp.mi).padStart(2,'0')}`;
+      const tstBadge = c.tstInfo ? `<span class="badge badge-blue" style="margin-left:4px;">真太陽時</span>` : '';
+      const linkedZwId = isSignedIn ? window.getLinkedZiweiIdForBazi?.(r.id) : null;
+      const linkBadge = linkedZwId ? `<span class="badge badge-blue" style="margin-left:4px;">🔗 已與玄應紫微關聯</span>` : '';
+      const noteBadge = (r.commentary || r.feedback || (r.feedbackLogs && r.feedbackLogs.length))
+        ? `<span class="badge badge-strong" style="margin-left:4px;">有評語/反饋</span>` : '';
+      const pillarsHtml = c.four.map(gz => gz
+        ? `<span><span class="wx-${GAN_WX[g2i(gz[0])]}">${gz[0]}</span><span class="wx-${ZHI_WX[z2i(gz[1])]}">${gz[1]}</span></span>`
+        : `<span style="color:#999;">—</span>`
+      ).join('');
+
+      return `
+        <div class="rec-card${isCur ? ' active-rec' : ''}" onclick="openHistoryRecord('${r.id}')">
+          <div class="rec-top">
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;">
+              <span class="rec-name">${escapeHtml(r.name)}</span>
+              <span class="badge badge-no" style="margin-left:5px;">${inp.gender === 'M' ? '男' : '女'}</span>
+              ${tstBadge}
+              ${linkBadge}
+            </div>
+            <div>
+              ${r.reading ? `<span class="badge badge-yes">已解盤</span>` : `<span class="badge badge-no">未解盤</span>`}
+              ${noteBadge}
+            </div>
+          </div>
+          <div class="rec-dates">
+            <div>西曆：${inp.y}年${inp.m}月${inp.d}日 ${timeTxt}${c.tstInfo ? ` → 真太陽時 ${String(c.tstInfo.h).padStart(2,'0')}:${String(c.tstInfo.mi).padStart(2,'0')}` : ''}</div>
+            <div>農曆：${c.lunarText}</div>
+          </div>
+          <div class="rec-pillars">${pillarsHtml}</div>
+          ${r.note ? `<div class="rec-note">備註：${escapeHtml(r.note)}</div>` : ''}
+          <div class="rec-actions" onclick="event.stopPropagation()">
+            <button class="btn-secondary" onclick="openEditModal('${r.id}')">改名／備註</button>
+            <button class="btn-danger" onclick="openDelModal('${r.id}')">刪除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
-  listEl.innerHTML = filtered.map(r => {
-    const c = r.computed, inp = r.input;
-    const isCur = currentRec && currentRec.id === r.id;
-    const timeTxt = inp.unknownHour ? '時辰不詳' : `${String(inp.h).padStart(2,'0')}:${String(inp.mi).padStart(2,'0')}`;
-    const tstBadge = c.tstInfo ? `<span class="badge badge-blue" style="margin-left:4px;">真太陽時</span>` : '';
-    const noteBadge = (r.commentary || r.feedback || (r.feedbackLogs && r.feedbackLogs.length))
-      ? `<span class="badge badge-strong" style="margin-left:4px;">有評語/反饋</span>` : '';
-    const pillarsHtml = c.four.map(gz => gz
-      ? `<span><span class="wx-${GAN_WX[g2i(gz[0])]}">${gz[0]}</span><span class="wx-${ZHI_WX[z2i(gz[1])]}">${gz[1]}</span></span>`
-      : `<span style="color:#999;">—</span>`
-    ).join('');
+  // 一次過檢視所有「玄應紫微」雲端命盤（預設收起），可單筆或批次勾選加入玄應八字，也可不加
+  const sharedBox = document.getElementById('ziweiSharedContainer');
+  if (sharedBox) {
+    if (!isSignedIn) {
+      sharedBox.innerHTML = `
+        <div class="ziwei-shared-box">
+          <div class="sec-title" onclick="openAuthModal()" style="margin-bottom:0;cursor:pointer;user-select:none;">
+            <span>☁️ 來自「玄應紫微」的命盤（登入玄應帳戶可一次瀏覽並自由選擇加入）</span>
+            <button type="button" class="btn-secondary" style="padding:3px 9px;font-size:11px;white-space:nowrap;">登入檢視</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
 
-    return `
-      <div class="rec-card${isCur ? ' active-rec' : ''}" onclick="openHistoryRecord('${r.id}')">
-        <div class="rec-top">
-          <div>
-            <span class="rec-name">${escapeHtml(r.name)}</span>
-            <span class="badge badge-no" style="margin-left:5px;">${inp.gender === 'M' ? '男' : '女'}</span>
-            ${tstBadge}
-          </div>
-          <div>
-            ${r.reading ? `<span class="badge badge-yes">已解盤</span>` : `<span class="badge badge-no">未解盤</span>`}
-            ${noteBadge}
-          </div>
+    const zwList = cState.sharedZiweiRecords || [];
+    const matchedZw = zwList.filter(z => {
+      if (!q) return true;
+      return `${z.name || ''} ${z.note || ''} ${z.solarDisplay || ''} ${z.lunarDisplay || ''} ${z.mingStars || ''}`.toLowerCase().includes(q);
+    });
+    const unaddedIds = matchedZw
+      .filter(z => {
+        const linkedBzId = window.getLinkedBaziIdForZiwei?.(z.id);
+        return !(linkedBzId && records.some(r => r.id === linkedBzId));
+      })
+      .map(z => z.id);
+    const selectedValid = [...selectedZiweiImportIds].filter(id => unaddedIds.includes(id));
+
+    sharedBox.innerHTML = `
+      <div class="ziwei-shared-box">
+        <div class="sec-title" onclick="toggleZiweiSharedBox()" style="margin-bottom:${ziweiSharedCollapsed ? '0' : '8px'};cursor:pointer;user-select:none;">
+          <span>☁️ 來自「玄應紫微」的命盤（可自行選擇加入玄應八字）</span>
+          <button type="button" class="btn-secondary" style="padding:3px 9px;font-size:11px;white-space:nowrap;">${ziweiSharedCollapsed ? `展開 (${matchedZw.length} 筆) ▸` : `收起 (${matchedZw.length} 筆) ▾`}</button>
         </div>
-        <div class="rec-dates">
-          <div>西曆：${inp.y}年${inp.m}月${inp.d}日 ${timeTxt}${c.tstInfo ? ` → 真太陽時 ${String(c.tstInfo.h).padStart(2,'0')}:${String(c.tstInfo.mi).padStart(2,'0')}` : ''}</div>
-          <div>農曆：${c.lunarText}</div>
-        </div>
-        <div class="rec-pillars">${pillarsHtml}</div>
-        ${r.note ? `<div class="rec-note">備註：${escapeHtml(r.note)}</div>` : ''}
-        <div class="rec-actions" onclick="event.stopPropagation()">
-          <button class="btn-secondary" onclick="openEditModal('${r.id}')">改名／備註</button>
-          <button class="btn-danger" onclick="openDelModal('${r.id}')">刪除</button>
+        <div style="display:${ziweiSharedCollapsed ? 'none' : 'block'};">
+          ${!matchedZw.length
+            ? `<div style="text-align:center;color:#7a818f;font-size:12px;padding:12px 4px;">玄應紫微雲端目前沒有符合的命盤記錄。</div>`
+            : `
+              ${unaddedIds.length > 0 ? `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:6px 8px;background:#f4f8ff;border:1px solid #d5e6ff;border-radius:7px;">
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" class="btn-secondary" onclick="selectAllUnaddedZiwei()" style="padding:3px 8px;font-size:11px;">全選未加入 (${unaddedIds.length})</button>
+                    <button type="button" class="btn-secondary" onclick="clearZiweiSelection()" style="padding:3px 8px;font-size:11px;">取消全選</button>
+                  </div>
+                  <button type="button" class="btn-primary" onclick="batchImportSelectedZiwei()" ${selectedValid.length ? '' : 'disabled'} style="width:auto;margin:0;padding:4px 11px;font-size:12px;">＋批次加入已勾選 (${selectedValid.length})</button>
+                </div>
+              ` : ''}
+              ${matchedZw.map(z => {
+                const zi = z.input || {};
+                const linkedBzId = window.getLinkedBaziIdForZiwei?.(z.id);
+                const hasLocalBz = Boolean(linkedBzId && records.some(r => r.id === linkedBzId));
+                const isChecked = selectedZiweiImportIds.has(z.id);
+                return `
+                  <div class="rec-card" style="cursor:default;background:#f8fbff;">
+                    <div class="rec-top">
+                      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+                        ${!hasLocalBz ? `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleZiweiPick('${z.id}', this.checked)" style="width:15px;height:15px;accent-color:#1a6fd4;cursor:pointer;">` : ''}
+                        <span class="rec-name">${escapeHtml(z.name || '紫微命盤')}</span>
+                        <span class="badge badge-no">${zi.gender === 'F' ? '女' : '男'}</span>
+                        ${zi.useTST ? '<span class="badge badge-blue">真太陽時</span>' : ''}
+                        ${hasLocalBz ? '<span class="badge badge-yes">✓ 已加入玄應八字</span>' : ''}
+                      </div>
+                      ${hasLocalBz
+                        ? `<button type="button" class="btn-secondary" onclick="openHistoryRecord('${linkedBzId}')" style="padding:5px 11px;font-size:12px;">開啟八字盤</button>`
+                        : `<button type="button" class="btn-primary" onclick="importSharedZiweiRecord('${z.id}', true)" style="width:auto;margin:0;padding:5px 11px;font-size:12px;">＋加入玄應八字</button>`}
+                    </div>
+                    <div class="rec-dates">
+                      <div>西曆：${escapeHtml(z.solarDisplay || `${zi.solarYear}-${zi.solarMonth}-${zi.solarDay}`)}</div>
+                      <div>農曆：${escapeHtml(z.lunarDisplay || '—')}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            `}
         </div>
       </div>
     `;
-  }).join('');
+  }
 }
 
 function openHistoryRecord(id) {
@@ -5104,7 +5655,7 @@ function openDelModal(id) {
   const rec = records.find(r => r.id === id);
   if (!rec) return;
   deletingRecId = id;
-  document.getElementById('delModalTxt').textContent = `確定要刪除「${rec.name}」（西曆 ${rec.input.y}/${rec.input.m}/${rec.input.d}）及其解盤結果嗎？此操作無法復原。`;
+  document.getElementById('delModalTxt').textContent = `確定要刪除「${rec.name}」（西曆 ${rec.input.y}/${rec.input.m}/${rec.input.d}）及其解盤結果嗎？此操作不會刪除玄應紫微中的獨立命盤。`;
   document.getElementById('delModal').classList.add('show');
 }
 
@@ -5116,6 +5667,8 @@ function confirmDeleteRecord() {
     window.deleteRecordFromCloud?.(deletingRecId);
     if (currentRec && currentRec.id === deletingRecId) {
       currentRec = null;
+      document.getElementById('hdName').textContent = '玄應八字';
+      document.getElementById('hdSub').textContent = '請輸入生辰排盤或由「記錄」載入';
       renderChart();
       renderFine();
       renderAI();
@@ -5136,7 +5689,7 @@ function exportJSON() {
   const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `八字命盤備份_${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `玄應八字命盤備份_${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   showToast(`已匯出 ${records.length} 筆記錄`);
 }
