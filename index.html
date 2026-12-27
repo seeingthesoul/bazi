@@ -1518,6 +1518,126 @@ window.getBaziCloudState = function() {
     linksTableMissing
   };
 };
+function baziFingerprint(inp) {
+  if (!inp) return '';
+  const tzKey = inp.tzSetting != null ? String(inp.tzSetting) : (inp.ianaTz ? `iana:${inp.ianaTz}` : String(inp.tz ?? 8));
+  return [
+    Number(inp.y), Number(inp.m), Number(inp.d),
+    inp.unknownHour ? 'U' : `${Number(inp.h ?? 12)}:${Number(inp.mi ?? 0)}`,
+    inp.gender === 'F' ? 'F' : 'M',
+    tzKey,
+    inp.manualDst ? 'DST1' : 'DST0',
+    inp.useTST ? `TST:${Number(inp.lon || 0).toFixed(2)}` : 'CIVIL',
+    inp.ziRule === '00' ? '00' : '23'
+  ].join('|');
+}
+window.baziFingerprint = baziFingerprint;
+
+function isDefaultBaziName(name) {
+  const s = String(name || '').trim();
+  if (!s) return true;
+  return /^\d{4}-\d{2}-\d{2}/.test(s) || s === '八字命盤' || s === '紫微命盤';
+}
+
+function isSameLogicalBazi(a, b) {
+  if (!a || !b) return false;
+  if (a.id === b.id) return true;
+  if (a.sourceZiweiId && b.sourceZiweiId && a.sourceZiweiId === b.sourceZiweiId) return true;
+  const fpA = baziFingerprint(a.input);
+  const fpB = baziFingerprint(b.input);
+  if (!fpA || !fpB || fpA !== fpB) return false;
+  const nA = String(a.name || '').trim().toLowerCase();
+  const nB = String(b.name || '').trim().toLowerCase();
+  if (nA === nB) return true;
+  if (isDefaultBaziName(a.name) || isDefaultBaziName(b.name)) return true;
+  return false;
+}
+
+function baziRichnessScore(r, cloudIdSet) {
+  let score = 0;
+  if (cloudIdSet && cloudIdSet.has(r.id)) score += 100;
+  if (String(r.id || '').startsWith('bz_zw_')) score += 40;
+  if (r.reading) score += 25;
+  if (r.commentary) score += 20;
+  if (r.feedback) score += 15;
+  if (Array.isArray(r.feedbackLogs)) score += r.feedbackLogs.length * 10;
+  if (r.note) score += 5;
+  if (!isDefaultBaziName(r.name)) score += 5;
+  return score;
+}
+
+function mergeTwoBaziRecords(a, b, cloudIdSet) {
+  const sA = baziRichnessScore(a, cloudIdSet);
+  const sB = baziRichnessScore(b, cloudIdSet);
+  const tsA = Number(a.updatedAt || 0);
+  const tsB = Number(b.updatedAt || 0);
+
+  let primary = a, secondary = b;
+  if (sB > sA || (sB === sA && tsB > tsA)) { primary = b; secondary = a; }
+  const newer = tsB > tsA ? b : a;
+  const older = tsB > tsA ? a : b;
+
+  const logMap = new Map();
+  [...(Array.isArray(older.feedbackLogs) ? older.feedbackLogs : []), ...(Array.isArray(newer.feedbackLogs) ? newer.feedbackLogs : [])]
+    .forEach(item => {
+      if (!item) return;
+      const k = item.id || `${item.at || ''}|${item.feedback || ''}`;
+      logMap.set(k, item);
+    });
+
+  const chosenName = !isDefaultBaziName(newer.name)
+    ? newer.name
+    : (!isDefaultBaziName(older.name) ? older.name : primary.name);
+
+  const merged = {
+    ...newer,
+    id: primary.id,
+    sourceZiweiId: newer.sourceZiweiId || older.sourceZiweiId || primary.sourceZiweiId || '',
+    name: chosenName,
+    note: (newer.note && newer.note.trim()) ? newer.note : (older.note || ''),
+    reading: (newer.reading && String(newer.reading).trim()) ? newer.reading : (older.reading || ''),
+    readingAt: (newer.reading && String(newer.reading).trim()) ? (newer.readingAt || 0) : (older.readingAt || 0),
+    commentary: (newer.commentary && String(newer.commentary).trim()) ? newer.commentary : (older.commentary || ''),
+    commentaryAt: (newer.commentary && String(newer.commentary).trim()) ? (newer.commentaryAt || 0) : (older.commentaryAt || 0),
+    feedback: (newer.feedback && String(newer.feedback).trim()) ? newer.feedback : (older.feedback || ''),
+    feedbackAt: (newer.feedback && String(newer.feedback).trim()) ? (newer.feedbackAt || 0) : (older.feedbackAt || 0),
+    feedbackLogs: [...logMap.values()],
+    createdAt: primary.createdAt || secondary.createdAt || newer.createdAt || Date.now(),
+    updatedAt: Math.max(tsA, tsB)
+  };
+  return { merged, winnerId: primary.id, loserId: secondary.id };
+}
+
+function dedupeBaziRecords(list, cloudIdSet = new Set()) {
+  const kept = [];
+  const removedCloudIds = [];
+  const redirectMap = {};
+  const changedWinnerIds = new Set();
+
+  for (const item of list) {
+    if (!item || !item.id || !item.input) continue;
+    const idx = kept.findIndex(k => isSameLogicalBazi(k, item));
+    if (idx < 0) {
+      kept.push(item);
+    } else {
+      const { merged, winnerId, loserId } = mergeTwoBaziRecords(kept[idx], item, cloudIdSet);
+      kept[idx] = merged;
+      if (loserId !== winnerId) {
+        redirectMap[loserId] = winnerId;
+        changedWinnerIds.add(winnerId);
+        if (cloudIdSet && cloudIdSet.has(loserId)) removedCloudIds.push(loserId);
+      }
+    }
+  }
+  kept.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const updatedWinners = kept.filter(r => changedWinnerIds.has(r.id));
+  return { merged: kept, removedCloudIds: [...new Set(removedCloudIds)], redirectMap, updatedWinners };
+}
+window.isDefaultBaziName = isDefaultBaziName;
+window.isSameLogicalBazi = isSameLogicalBazi;
+window.mergeTwoBaziRecords = mergeTwoBaziRecords;
+window.dedupeBaziRecords = dedupeBaziRecords;
+
 window.getLinkedZiweiIdForBazi = function(baziId) {
   if (!baziId) return null;
   const hit = chartLinks.find(l => l.bazi_chart_id === baziId);
@@ -1527,10 +1647,36 @@ window.getLinkedZiweiIdForBazi = function(baziId) {
 };
 window.getLinkedBaziIdForZiwei = function(ziweiId) {
   if (!ziweiId) return null;
-  const hit = chartLinks.find(l => l.ziwei_chart_id === ziweiId);
-  if (hit) return hit.bazi_chart_id;
-  const localMatch = (typeof records !== 'undefined' && Array.isArray(records) ? records : []).find(b => b.sourceZiweiId === ziweiId || b.id === `bz_zw_${ziweiId}`);
-  return localMatch ? localMatch.id : null;
+  const localList = (typeof records !== 'undefined' && Array.isArray(records)) ? records : [];
+  const hasLocal = (id) => localList.some(b => b.id === id);
+
+  const linkHits = chartLinks.filter(l => l.ziwei_chart_id === ziweiId);
+  const aliveLink = linkHits.find(l => hasLocal(l.bazi_chart_id));
+  if (aliveLink) return aliveLink.bazi_chart_id;
+
+  const byDet = localList.find(b => b.sourceZiweiId === ziweiId || b.id === `bz_zw_${ziweiId}`);
+  if (byDet) return byDet.id;
+
+  const zRec = sharedZiweiRecords.find(z => z.id === ziweiId);
+  if (zRec && zRec.input) {
+    const zi = zRec.input;
+    const targetFp = baziFingerprint({
+      y: zi.solarYear, m: zi.solarMonth, d: zi.solarDay,
+      h: zi.unknownTime ? 12 : zi.hour, mi: zi.unknownTime ? 0 : zi.minute,
+      unknownHour: zi.unknownTime, gender: zi.gender,
+      tzSetting: zi.tzSetting, manualDst: zi.manualDst,
+      useTST: zi.useTST, lon: zi.lon, ziRule: zi.ziRule
+    });
+    const zName = String(zRec.name || '').trim().toLowerCase();
+    const byFp = localList.find(b => {
+      if (baziFingerprint(b.input) !== targetFp) return false;
+      const bName = String(b.name || '').trim().toLowerCase();
+      return !zName || !bName || zName === bName;
+    });
+    if (byFp) return byFp.id;
+  }
+
+  return linkHits.length ? linkHits[0].bazi_chart_id : null;
 };
 
 async function loadCloudRecords() {
@@ -1540,21 +1686,20 @@ async function loadCloudRecords() {
   loadingCloud = true;
   ziweiTableMissing = false;
   linksTableMissing = false;
+  let cleanedDupCount = 0;
   try {
-    // 1. 讀取八字獨立表 (bazi_charts)
+    // 1. 讀取八字獨立表 (bazi_charts) 並自動無損去重
     const { data, error } = await client.from(TABLE).select('id,record,updated_at').eq('user_id', currentUser.id);
     if (error) throw error;
     const cloudRecords = (data || []).map(row => row.record).filter(r => r && r.id);
     cloudRecordIds = new Set(cloudRecords.map(r => r.id));
-    const byId = new Map((Array.isArray(records) ? records : []).map(r => [r.id, r]));
-    cloudRecords.forEach(remote => {
-      const local = byId.get(remote.id);
-      if (!local || (remote.updatedAt || 0) >= (local.updatedAt || 0)) byId.set(remote.id, remote);
-    });
-    records = [...byId.values()].sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    const localList = Array.isArray(records) ? records : [];
+    const dedupReport = dedupeBaziRecords([...cloudRecords, ...localList], cloudRecordIds);
+    records = dedupReport.merged;
     persistLocalFallback();
     if (currentRec) {
-      const latest = records.find(r => r.id === currentRec.id);
+      const targetId = dedupReport.redirectMap[currentRec.id] || currentRec.id;
+      const latest = records.find(r => r.id === targetId);
       if (latest) currentRec = latest;
     }
 
@@ -1577,14 +1722,50 @@ async function loadCloudRecords() {
       chartLinks = Array.isArray(lnRes.data) ? lnRes.data : [];
     }
 
+    // 4. 若偵測到多裝置產生的八字雲端重複列，自動合併回寫並清理重複列
+    if (dedupReport.removedCloudIds.length > 0) {
+      for (const win of dedupReport.updatedWinners) {
+        try {
+          await client.from(TABLE).upsert({
+            user_id: currentUser.id, id: win.id, record: win,
+            updated_at: new Date(win.updatedAt || Date.now()).toISOString()
+          }, { onConflict: 'user_id,id' });
+          cloudRecordIds.add(win.id);
+        } catch (_) {}
+      }
+      for (const dupId of dedupReport.removedCloudIds) {
+        const targetWinnerId = dedupReport.redirectMap[dupId];
+        if (targetWinnerId && !linksTableMissing) {
+          const affected = chartLinks.filter(l => l.bazi_chart_id === dupId);
+          for (const lk of affected) {
+            try {
+              const newLinkId = makeLinkId(targetWinnerId, lk.ziwei_chart_id);
+              await client.from(LINKS_TABLE).upsert({
+                user_id: currentUser.id, id: newLinkId,
+                bazi_chart_id: targetWinnerId, ziwei_chart_id: lk.ziwei_chart_id,
+                source_system: lk.source_system || 'ziwei', updated_at: new Date().toISOString()
+              }, { onConflict: 'user_id,id' });
+              await client.from(LINKS_TABLE).delete().eq('user_id', currentUser.id).eq('id', lk.id);
+            } catch (_) {}
+          }
+          chartLinks = chartLinks.map(l => l.bazi_chart_id === dupId ? { ...l, id: makeLinkId(targetWinnerId, l.ziwei_chart_id), bazi_chart_id: targetWinnerId } : l);
+        }
+        try {
+          const { error: delErr } = await client.from(TABLE).delete().eq('user_id', currentUser.id).eq('id', dupId);
+          if (!delErr) { cloudRecordIds.delete(dupId); cleanedDupCount++; }
+        } catch (_) {}
+      }
+    }
+
     refreshAccountUI();
     renderHistory(); renderSynastry();
     cloudReady = true;
     if (ziweiTableMissing || linksTableMissing) {
       const miss = [ziweiTableMissing ? 'ziwei_charts' : '', linksTableMissing ? 'chart_links' : ''].filter(Boolean).join('、');
-      setAuthMessage(`已載入 ${cloudRecords.length} 筆玄應八字記錄。尚缺資料表：${miss}，執行下方 SQL 後即可與「玄應紫微」雙向自主互通。`);
+      setAuthMessage(`已載入 ${records.length} 筆玄應八字記錄。尚缺資料表：${miss}，執行下方 SQL 後即可與「玄應紫微」雙向自主互通。`);
     } else {
-      setAuthMessage(`雲端同步完成：${cloudRecords.length} 筆玄應八字、${sharedZiweiRecords.length} 筆玄應紫微，已建立 ${chartLinks.length} 筆跨系統關聯。`);
+      const cleanNote = cleanedDupCount > 0 ? `（已自動合併並清理 ${cleanedDupCount} 筆跨裝置重複記錄）` : '';
+      setAuthMessage(`雲端同步完成：${records.length} 筆玄應八字、${sharedZiweiRecords.length} 筆玄應紫微，已建立 ${chartLinks.length} 筆跨系統關聯。${cleanNote}`);
     }
   } catch (err) {
     console.error('Supabase load failed:', err);
@@ -1734,11 +1915,9 @@ window.deleteRecordFromCloud = async function(id) {
   const client = await ensureClient();
   if (!client) return;
   try {
-    if (cloudRecordIds.has(id)) {
-      const { error } = await client.from(TABLE).delete().eq('user_id', currentUser.id).eq('id', id);
-      if (error) throw error;
-      cloudRecordIds.delete(id);
-    }
+    const { error } = await client.from(TABLE).delete().eq('user_id', currentUser.id).eq('id', id);
+    if (error) throw error;
+    cloudRecordIds.delete(id);
     // 刪除八字命盤時一併清理對應的 chart_links 關聯（保留玄應紫微獨立命盤）
     await window.unlinkByBaziId(id);
   } catch (err) { console.error('Supabase delete failed:', err); showToast('雲端刪除失敗，請稍後重試'); }
@@ -1796,8 +1975,10 @@ window.signOutUI = async function() {
 };
 window.importLocalRecordsToCloud = async function() {
   if (!currentUser) return setAuthMessage('請先登入。');
+  // 匯入前先與雲端同步去重，避免多裝置重複上傳同一命盤
+  await loadCloudRecords();
   const localOnly = records.filter(r => r?.id && !cloudRecordIds.has(r.id));
-  if (!localOnly.length) return setAuthMessage('沒有尚未匯入的本機記錄。');
+  if (!localOnly.length) return setAuthMessage('沒有尚未匯入的本機記錄（無重複）。');
   if (!confirm(`確定將 ${localOnly.length} 筆本機記錄匯入你的私人雲端？這些資料只會存入目前登入的帳戶。`)) return;
   setAuthMessage(`正在匯入 ${localOnly.length} 筆記錄…`);
   let count = 0;
@@ -3375,7 +3556,7 @@ function submitChart() {
   const note = document.getElementById('inpNote').value.trim();
 
   const now = Date.now();
-  const rec = {
+  const candidateRec = {
     id: 'bz_' + now + '_' + Math.random().toString(36).slice(2, 6),
     name, note, input, computed,
     reading: '', readingAt: 0,
@@ -3385,12 +3566,32 @@ function submitChart() {
     createdAt: now, updatedAt: now
   };
 
-  records.unshift(rec);
+  const existIdx = records.findIndex(r => window.isSameLogicalBazi?.(r, candidateRec));
+  let rec;
+  if (existIdx >= 0) {
+    const prev = records[existIdx];
+    const finalName = (window.isDefaultBaziName?.(name) && prev.name && !window.isDefaultBaziName?.(prev.name))
+      ? prev.name
+      : name;
+    rec = {
+      ...prev,
+      name: finalName,
+      note: note || prev.note || '',
+      input,
+      computed,
+      updatedAt: now
+    };
+    records.splice(existIdx, 1);
+    records.unshift(rec);
+  } else {
+    rec = candidateRec;
+    records.unshift(rec);
+  }
   persistLocalFallback();
   window.saveRecordToCloud?.(rec, { syncToZiwei: false });
   loadRecord(rec, 'chart');
   trackAnalyticsEvent('chart_success', { input_method: inputMode });
-  showToast('排盤完成並已自動儲存記錄');
+  showToast(existIdx >= 0 ? '已更新現有命盤記錄並同步' : '排盤完成並已自動儲存記錄');
 }
 
 function restoreRecordToInputForm(rec) {
@@ -5448,8 +5649,9 @@ async function importSharedZiweiRecord(ziweiId, openAfter = true) {
   };
   const computed = computeBaZi(baziInput);
   const now = Date.now();
-  const newRec = {
-    id: `bz_zw_${zRec.id}`,
+  const detId = `bz_zw_${zRec.id}`;
+  const candidateRec = {
+    id: detId,
     sourceZiweiId: zRec.id,
     name: zRec.name || `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')} 命盤`,
     note: zRec.note ? `${zRec.note}（來自玄應紫微）` : '來自玄應紫微',
@@ -5461,18 +5663,37 @@ async function importSharedZiweiRecord(ziweiId, openAfter = true) {
     feedbackLogs: [],
     createdAt: now, updatedAt: now
   };
-  const existIdx = records.findIndex(r => r.id === newRec.id);
-  if (existIdx >= 0) records[existIdx] = newRec;
-  else records.unshift(newRec);
+
+  const existIdx = records.findIndex(r =>
+    r.id === detId ||
+    r.sourceZiweiId === zRec.id ||
+    window.isSameLogicalBazi?.(r, candidateRec)
+  );
+  let savedRec;
+  if (existIdx >= 0) {
+    const prev = records[existIdx];
+    const finalName = (!window.isDefaultBaziName?.(prev.name) && prev.name) ? prev.name : candidateRec.name;
+    savedRec = {
+      ...prev,
+      sourceZiweiId: prev.sourceZiweiId || zRec.id,
+      name: finalName,
+      note: (prev.note && prev.note.trim()) ? prev.note : candidateRec.note,
+      updatedAt: Math.max(Number(prev.updatedAt || 0), now)
+    };
+    records[existIdx] = savedRec;
+  } else {
+    savedRec = candidateRec;
+    records.unshift(savedRec);
+  }
   persistLocalFallback();
-  await window.saveRecordToCloud?.(newRec, { syncToZiwei: false });
-  await window.recordBaziZiweiLink?.(newRec.id, zRec.id, 'ziwei');
+  await window.saveRecordToCloud?.(savedRec, { syncToZiwei: false });
+  await window.recordBaziZiweiLink?.(savedRec.id, zRec.id, 'ziwei');
   selectedZiweiImportIds.delete(zRec.id);
   if (openAfter) {
-    loadRecord(newRec, 'chart');
-    showToast(`已將「${newRec.name}」加入玄應八字`);
+    loadRecord(savedRec, 'chart');
+    showToast(existIdx >= 0 ? `已關聯既有八字命盤「${savedRec.name}」` : `已將「${savedRec.name}」加入玄應八字`);
   }
-  return newRec;
+  return savedRec;
 }
 
 function renderHistory() {
@@ -5703,12 +5924,19 @@ function importJSON(inp) {
       const arr = JSON.parse(e.target.result);
       if (!Array.isArray(arr)) throw new Error('bad format');
       let added = 0;
+      let mergedCount = 0;
       arr.forEach(item => {
         if (item && item.id && item.input && item.computed) {
-          if (!records.some(x => x.id === item.id)) {
+          const idx = records.findIndex(x => x.id === item.id || window.isSameLogicalBazi?.(x, item));
+          if (idx < 0) {
             records.push(item);
-            window.saveRecordToCloud?.(item);
+            window.saveRecordToCloud?.(item, { syncToZiwei: false });
             added++;
+          } else if (window.mergeTwoBaziRecords) {
+            const { merged } = window.mergeTwoBaziRecords(records[idx], item, new Set([records[idx].id]));
+            records[idx] = merged;
+            window.saveRecordToCloud?.(merged, { syncToZiwei: false });
+            mergedCount++;
           }
         }
       });
@@ -5716,7 +5944,7 @@ function importJSON(inp) {
       persistLocalFallback();
       renderSynastry();
       renderHistory();
-      showToast(`已成功匯入 ${added} 筆新記錄`);
+      showToast(mergedCount > 0 ? `已匯入 ${added} 筆新記錄、合併 ${mergedCount} 筆既有記錄` : `已成功匯入 ${added} 筆新記錄`);
     } catch (err) {
       showToast('JSON 檔案格式不符，匯入失敗');
     }
