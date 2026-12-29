@@ -1940,38 +1940,80 @@ window.openAuthModal = function() {
   setAuthMessage(currentUser ? '已登入玄應帳戶。兩邊命盤各自獨立，可於「記錄」自主選擇互通。' : '請登入或建立玄應帳戶，與「玄應紫微」自主選擇互通命盤。');
 };
 window.closeAuthModal = function() { document.getElementById('authModal')?.classList.remove('show'); };
+let authBusy = false;
+function formatAuthError(error) {
+  const raw = String(error?.message || error || '');
+  const low = raw.toLowerCase();
+  if (low.includes('rate limit') || low.includes('over_email_send_rate_limit') || low.includes('too many requests')) {
+    return '寄信次數已達 Supabase 內建上限（預設每小時約 2 封）。請直接改按「Google 登入」，或 1 小時後再試；管理員亦可至 Supabase → Authentication → Providers → Email 關閉「Confirm email」或改接自訂 SMTP。';
+  }
+  if (low.includes('user already registered') || low.includes('already been registered')) {
+    return '此 Email 已註冊過，請直接按「登入」或改用「Google 登入」。';
+  }
+  if (low.includes('invalid login credentials')) {
+    return 'Email 或密碼不正確（若當初以 Google 註冊，請直接按「Google 登入」）。';
+  }
+  if (low.includes('email not confirmed')) {
+    return '此 Email 尚未完成驗證，請先至信箱點擊驗證連結再登入。';
+  }
+  return raw || '驗證發生錯誤，請稍後再試。';
+}
 window.signInWithEmailUI = async function() {
+  if (authBusy) return;
   const client = await ensureClient();
   if (!client) return setAuthMessage('目前離線或無法連線至 Supabase 服務。');
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   if (!email || !password) return setAuthMessage('請輸入 Email 及密碼。');
-  setAuthMessage('正在登入…');
-  const { error } = await client.auth.signInWithPassword({ email, password });
-  setAuthMessage(error ? error.message : '登入成功。');
+  authBusy = true;
+  try {
+    setAuthMessage('正在登入…');
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    setAuthMessage(error ? formatAuthError(error) : '登入成功。');
+  } finally {
+    authBusy = false;
+  }
 };
 window.signUpWithEmailUI = async function() {
+  if (authBusy) return;
   const client = await ensureClient();
   if (!client) return setAuthMessage('目前離線或無法連線至 Supabase 服務。');
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   if (!email || password.length < 6) return setAuthMessage('請輸入有效 Email，密碼至少 6 位。');
-  setAuthMessage('正在建立帳戶…');
-  const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: 'https://seeingthesoul.github.io/bazi/' } });
-  setAuthMessage(error ? error.message : (data.session ? '註冊成功並已登入。' : '註冊成功。請先到 Email 收取驗證信，再登入。'));
+  authBusy = true;
+  try {
+    setAuthMessage('正在建立帳戶…');
+    const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: 'https://seeingthesoul.github.io/bazi/' } });
+    if (error) {
+      setAuthMessage(formatAuthError(error));
+    } else if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setAuthMessage('此 Email 已註冊過，請直接按「登入」或改用「Google 登入」。');
+    } else {
+      setAuthMessage(data?.session ? '註冊成功並已登入。' : '註冊成功。請先到 Email 收取驗證信，再登入。');
+    }
+  } finally {
+    authBusy = false;
+  }
 };
 window.signInWithGoogleUI = async function() {
+  if (authBusy) return;
   const client = await ensureClient();
   if (!client) return setAuthMessage('目前離線或無法連線至 Supabase 服務。');
-  setAuthMessage('正在前往 Google 登入…');
-  const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: 'https://seeingthesoul.github.io/bazi/' } });
-  if (error) setAuthMessage(error.message);
+  authBusy = true;
+  try {
+    setAuthMessage('正在前往 Google 登入…');
+    const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: 'https://seeingthesoul.github.io/bazi/' } });
+    if (error) setAuthMessage(formatAuthError(error));
+  } finally {
+    authBusy = false;
+  }
 };
 window.signOutUI = async function() {
   const client = await ensureClient();
   if (!client) return;
   const { error } = await client.auth.signOut();
-  setAuthMessage(error ? error.message : '已登出；本機記錄不會被刪除。');
+  setAuthMessage(error ? formatAuthError(error) : '已登出；本機記錄不會被刪除。');
 };
 window.importLocalRecordsToCloud = async function() {
   if (!currentUser) return setAuthMessage('請先登入。');
