@@ -926,6 +926,169 @@ body {
 .tr-hour-cell.active { border-color: #1a6fd4; background: #eef5ff; box-shadow: inset 0 0 0 1px #1a6fd4; }
 .badge-warn { background: #fff3d6; color: #9c5700; }
 .badge-caution { background: #fde8e6; color: #a8281e; }
+
+/* ============================================================================
+   玄應 Mobile-Native 大字清爽版設計系統（與玄應紫微一致）
+   ============================================================================ */
+:root {
+  --xy-bg: #f5f6f8;
+  --xy-surface: #ffffff;
+  --xy-border: #e6e9ef;
+  --xy-ink: #1d2129;
+  --xy-muted: #5f6673;
+  --xy-accent: #1a6fd4;
+  --xy-fs-body: 15px;
+  --xy-fs-sm: 13.5px;
+  --xy-fs-xs: 12.5px;
+  --xy-fs-title: 16.5px;
+  --xy-lh: 1.65;
+}
+html[data-font="sm"] { --xy-fs-body: 13.5px; --xy-fs-sm: 12.5px; --xy-fs-xs: 11.5px; --xy-fs-title: 15px; --xy-lh: 1.55; }
+html[data-font="md"] { --xy-fs-body: 15px; --xy-fs-sm: 13.5px; --xy-fs-xs: 12.5px; --xy-fs-title: 16.5px; --xy-lh: 1.65; }
+html[data-font="lg"] { --xy-fs-body: 17px; --xy-fs-sm: 15.5px; --xy-fs-xs: 14px; --xy-fs-title: 18.5px; --xy-lh: 1.75; }
+
+body {
+  background: var(--xy-bg);
+  color: var(--xy-ink);
+  font-size: var(--xy-fs-body);
+  line-height: var(--xy-lh);
+  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+}
+.wrap { max-width: 780px; padding: 10px 10px 16px; }
+.appbar { background: #1d2028; padding: 11px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+.appbar .title { font-size: 17px; letter-spacing: 0.2px; }
+.appbar .sub { font-size: 12px; color: #b9beca; margin-top: 2px; }
+.iconbtn { padding: 7px 12px; font-size: 13.5px; border-radius: 20px; background: rgba(255,255,255,0.13); }
+.iconbtn-more { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 18px; font-weight: 800; border-radius: 50%; }
+
+.subnav-wrap {
+  background: rgba(245, 246, 248, 0.94);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 56px;
+  z-index: 24;
+  padding: 8px 10px 4px;
+}
+.subnav-pills {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  background: #e8ebf1;
+  border-radius: 12px;
+  padding: 3px;
+  gap: 4px;
+}
+.subnav-pill {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #555c6a;
+  font-size: var(--xy-fs-sm);
+  font-weight: 700;
+  padding: 9px 4px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.subnav-pill.active { background: #fff; color: var(--xy-accent); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+.bottom-nav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 50;
+  display: flex;
+  align-items: stretch;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid #e3e6ed;
+  padding: 4px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+}
+.bnav-item {
+  flex: 1; border: none; background: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; padding: 5px 2px; color: #6b7280; cursor: pointer; position: relative; min-height: 52px;
+}
+.bnav-ico { font-size: 20px; line-height: 1.1; }
+.bnav-lbl { font-size: 11.5px; font-weight: 600; line-height: 1.2; }
+.bnav-item.active { color: var(--xy-accent); }
+.bnav-item.active .bnav-lbl { font-weight: 800; }
+.bnav-badge {
+  position: absolute; top: 3px; right: calc(50% - 24px);
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: #e8ebf1; color: #4b5563; font-size: 10.5px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.bnav-item.active .bnav-badge { background: var(--xy-accent); color: #fff; }
+
+.card { border-radius: 14px; padding: 15px 14px; margin-bottom: 12px; border: 1px solid var(--xy-border); box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+.sec-title { font-size: var(--xy-fs-title); margin-bottom: 12px; border-left-width: 4px; padding-left: 9px; }
+.form-label { font-size: var(--xy-fs-sm); color: #464d59; margin-bottom: 6px; }
+.num-box input, .text-inp, .sel-inp { font-size: var(--xy-fs-body); padding-top: 10px; padding-bottom: 10px; }
+.btn-primary { font-size: var(--xy-fs-body); padding: 12px 16px; border-radius: 11px; }
+.btn-secondary { font-size: var(--xy-fs-xs); padding: 7px 11px; border-radius: 9px; }
+.ai-content, .ai-content p, .ai-content li { font-size: var(--xy-fs-body); line-height: var(--xy-lh); }
+.ai-content h2 { font-size: calc(var(--xy-fs-title) + 1px); margin: 16px 0 8px; }
+.ai-content h3 { font-size: var(--xy-fs-title); margin: 13px 0 6px; }
+.tr-event-item { font-size: var(--xy-fs-sm); line-height: var(--xy-lh); border-radius: 10px; padding: 10px 12px; }
+.tr-event-tag { font-size: var(--xy-fs-xs); }
+.tr-do-box, .tr-dont-box { font-size: var(--xy-fs-sm); line-height: var(--xy-lh); border-radius: 10px; padding: 11px 13px; border: none; }
+.tr-meta-chip { font-size: var(--xy-fs-xs); padding: 5px 9px; border-radius: 8px; }
+.tr-radar-chip { font-size: var(--xy-fs-xs); padding: 9px 11px; border-radius: 10px; }
+.tr-hour-cell { min-width: 74px; padding: 8px 6px; font-size: var(--xy-fs-xs); border-radius: 10px; }
+.rec-card { padding: 13px 14px; border-radius: 12px; }
+.rec-name { font-size: var(--xy-fs-title); }
+.rec-dates, .rec-note { font-size: var(--xy-fs-xs); line-height: 1.55; }
+.note-ta { font-size: var(--xy-fs-body); line-height: var(--xy-lh); }
+
+/* 八字命盤「精簡大字模式」 */
+.mp-table .mp-gan, .mp-table .mp-zhi { font-size: 27px; font-weight: 800; line-height: 1.2; padding: 6px 2px; }
+.mp-table.mode-clean tr.mp-extra-row { display: none; }
+.chart-mode-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.chart-mode-seg { display: inline-flex; background: #eef1f6; padding: 3px; border-radius: 10px; gap: 3px; }
+.chart-mode-btn { border: none; background: transparent; padding: 5px 11px; border-radius: 8px; font-size: var(--xy-fs-xs); font-weight: 700; color: #555c6a; cursor: pointer; }
+.chart-mode-btn.active { background: #fff; color: var(--xy-accent); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+/* 流運摺疊時間膠囊 */
+.tr-time-capsule {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 11px 13px; background: #f4f7fc; border: 1px solid #d5e2f5; border-radius: 12px;
+  cursor: pointer; user-select: none;
+}
+.tr-time-capsule-main { font-size: var(--xy-fs-body); font-weight: 700; color: #1d2129; }
+.tr-time-capsule-sub { font-size: var(--xy-fs-xs); color: #555c6a; margin-top: 2px; }
+
+/* 原生感 Bottom Sheet */
+.sheet-mask {
+  position: fixed; inset: 0; z-index: 120; background: rgba(17, 22, 31, 0.45);
+  display: none; align-items: flex-end; justify-content: center;
+}
+.sheet-mask.show { display: flex; }
+.sheet-panel {
+  width: min(100%, 560px); background: #fff; border-radius: 20px 20px 0 0;
+  padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 30px rgba(0,0,0,0.16); max-height: 82vh; display: flex; flex-direction: column;
+}
+.sheet-handle { width: 40px; height: 4px; border-radius: 2px; background: #d5d9e2; margin: 0 auto 10px; }
+.sheet-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: var(--xy-fs-title); font-weight: 800; color: #1d2129;
+  padding-bottom: 10px; border-bottom: 1px solid #eef0f4;
+}
+.sheet-close { width: 34px; height: 34px; border: none; border-radius: 50%; background: #f2f4f8; color: #555c6a; font-size: 20px; cursor: pointer; }
+.sheet-section { padding: 12px 0; border-bottom: 1px solid #eef0f4; }
+.sheet-sec-lbl { font-size: var(--xy-fs-xs); font-weight: 700; color: #5f6673; margin-bottom: 8px; }
+.font-seg { display: flex; background: #eef1f6; padding: 4px; border-radius: 11px; gap: 4px; }
+.font-seg-btn { flex: 1; border: none; background: transparent; padding: 9px 6px; border-radius: 8px; font-size: 14px; font-weight: 700; color: #555c6a; cursor: pointer; }
+.font-seg-btn.active { background: #fff; color: var(--xy-accent); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.sheet-actions { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; }
+.sheet-action-btn {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+  border: 1px solid #eaecf0; border-radius: 11px; background: #fafbfc; color: #1d2129;
+  font-size: 15px; font-weight: 600; cursor: pointer; text-align: left;
+}
+.sheet-action-btn:active { background: #edf3fc; border-color: #bad4f7; }
+.toast { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); font-size: 13.5px; }
 </style>
 <!-- Google Tag Manager -->
 <script>
@@ -945,17 +1108,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
 
-<!-- 頂部導覽列 -->
+<!-- 頂部極簡導覽列 -->
 <div class="appbar">
   <div class="appbar-left">
     <div class="title" id="hdName">玄應八字</div>
     <div class="sub" id="hdSub">請輸入生辰排盤或由「記錄」載入</div>
   </div>
   <div class="appbar-actions">
-    <button class="iconbtn" onclick="switchTab('input')" title="新增排盤">＋排盤</button>
-    <button class="iconbtn" onclick="exportJSON()" title="匯出 JSON 備份">⬇匯出</button>
-    <button class="iconbtn" onclick="document.getElementById('importFile').click()" title="匯入 JSON 備份">⬆匯入</button>
     <button class="iconbtn account-iconbtn" type="button" onclick="openAuthModal()" id="accountAction" title="本機模式：點擊登入玄應帳戶，與「玄應紫微」互通命盤">帳戶</button>
+    <button class="iconbtn iconbtn-more" type="button" onclick="openMoreSheet()" aria-label="更多功能與字體設定" title="字體大小、匯出匯入與工具">⋯</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
   </div>
 </div>
@@ -963,16 +1124,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <span id="accountStatus">本機模式：記錄只保存在此裝置</span>
 </div>
 
-<!-- 主分頁切換 -->
-<div class="tabs">
-  <div class="tab active" data-t="input" onclick="switchTab('input')">排盤</div>
-  <div class="tab" data-t="chart" onclick="switchTab('chart')">命盤</div>
-  <div class="tab" data-t="fine" onclick="switchTab('fine')">細盤</div>
-  <div class="tab" data-t="transit" onclick="switchTab('transit')">流運</div>
-  <div class="tab" data-t="synastry" onclick="switchTab('synastry')">合盤</div>
-  <div class="tab" data-t="ai" onclick="switchTab('ai')">解盤</div>
-  <div class="tab" data-t="notes" onclick="switchTab('notes')">評語</div>
-  <div class="tab" data-t="history" onclick="switchTab('history')">記錄</div>
+<!-- 頁內次分頁膠囊（僅於對應主分頁顯示） -->
+<div class="subnav-wrap" id="subnav-chart" style="display:none;">
+  <div class="subnav-pills">
+    <button type="button" class="subnav-pill tab active" data-t="chart" onclick="switchTab('chart')">🧭 本命盤</button>
+    <button type="button" class="subnav-pill tab" data-t="fine" onclick="switchTab('fine')">📊 細盤</button>
+    <button type="button" class="subnav-pill tab" data-t="transit" onclick="switchTab('transit')">📅 流運</button>
+  </div>
+</div>
+<div class="subnav-wrap" id="subnav-analysis" style="display:none;">
+  <div class="subnav-pills">
+    <button type="button" class="subnav-pill tab active" data-t="ai" onclick="switchTab('ai')">✨ 戰略解盤</button>
+    <button type="button" class="subnav-pill tab" data-t="synastry" onclick="switchTab('synastry')">🤝 雙人合盤</button>
+  </div>
 </div>
 
 <div class="wrap">
@@ -1392,6 +1556,56 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <div style="color:#555b66;margin-top:3px;">在 Supabase SQL Editor 貼上執行一次，即可啟用玄應八字與玄應紫微跨系統關聯（不影響原有 <code>bazi_charts</code> 資料）：</div>
       <pre id="sqlSetupCode"></pre>
+    </div>
+  </div>
+</div>
+
+<!-- 底部 5 大主分頁導覽列 (Native Mobile Bottom Tab Bar) -->
+<nav class="bottom-nav" aria-label="底部主分頁">
+  <button type="button" class="bnav-item active" data-nav="input" onclick="clickBottomNav('input')">
+    <span class="bnav-ico">✏️</span>
+    <span class="bnav-lbl">排盤</span>
+  </button>
+  <button type="button" class="bnav-item" data-nav="chart" onclick="clickBottomNav('chart')">
+    <span class="bnav-ico">🧭</span>
+    <span class="bnav-lbl">命盤</span>
+  </button>
+  <button type="button" class="bnav-item" data-nav="analysis" onclick="clickBottomNav('analysis')">
+    <span class="bnav-ico">✨</span>
+    <span class="bnav-lbl">分析</span>
+  </button>
+  <button type="button" class="bnav-item" data-nav="notes" onclick="clickBottomNav('notes')">
+    <span class="bnav-ico">📝</span>
+    <span class="bnav-lbl">評語</span>
+  </button>
+  <button type="button" class="bnav-item" data-nav="history" onclick="clickBottomNav('history')">
+    <span class="bnav-ico">🗂️</span>
+    <span class="bnav-lbl">記錄</span>
+    <span class="bnav-badge" id="recordCountBadge">0</span>
+  </button>
+</nav>
+
+<!-- 更多功能與字體大小 Bottom Sheet -->
+<div class="sheet-mask" id="moreSheet" role="dialog" aria-modal="true" aria-label="更多功能與顯示設定" onclick="if(event.target===this)closeMoreSheet()">
+  <div class="sheet-panel">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <span>顯示與工具</span>
+      <button type="button" class="sheet-close" onclick="closeMoreSheet()" aria-label="關閉">×</button>
+    </div>
+    <div class="sheet-section">
+      <div class="sheet-sec-lbl">全站字體大小（即時套用並記憶）</div>
+      <div class="font-seg" id="fontSizeSeg">
+        <button type="button" class="font-seg-btn" data-font="sm" onclick="applyFontSize('sm', true)">標準</button>
+        <button type="button" class="font-seg-btn active" data-font="md" onclick="applyFontSize('md', true)">舒適</button>
+        <button type="button" class="font-seg-btn" data-font="lg" onclick="applyFontSize('lg', true)">大字</button>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="sheet-action-btn" onclick="closeMoreSheet();switchTab('input');"><span>＋</span><span>新增排盤</span></button>
+      <button type="button" class="sheet-action-btn" onclick="closeMoreSheet();exportJSON();"><span>⬇</span><span>匯出 JSON 備份</span></button>
+      <button type="button" class="sheet-action-btn" onclick="closeMoreSheet();document.getElementById('importFile').click();"><span>⬆</span><span>匯入 JSON 備份</span></button>
+      <button type="button" class="sheet-action-btn" onclick="closeMoreSheet();runSelfTests();"><span>🧪</span><span>執行排盤核心自檢</span></button>
     </div>
   </div>
 </div>
@@ -3014,13 +3228,51 @@ function trackAnalyticsEvent(eventName, params = {}) {
   window.dataLayer.push({ event: eventName, ...params });
 }
 
+let baziChartClarity = 'clean'; // 'clean' (精簡大字盤) | 'full' (完整盤)
+let baziRelDrawerOpen = false;
+let lastChartSubTab = 'chart';
+let lastAnalysisSubTab = 'ai';
+
+function applyFontSize(sz, showMsg = false) {
+  const valid = ['sm', 'md', 'lg'].includes(sz) ? sz : 'md';
+  document.documentElement.setAttribute('data-font', valid);
+  try { localStorage.setItem('xuanying_font_size', valid); } catch (_) {}
+  document.querySelectorAll('#fontSizeSeg .font-seg-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.font === valid);
+  });
+  if (showMsg) {
+    const map = { sm: '標準', md: '舒適', lg: '大字' };
+    showToast(`字體已切換為「${map[valid]}」`);
+  }
+}
+function openMoreSheet() { document.getElementById('moreSheet')?.classList.add('show'); }
+function closeMoreSheet() { document.getElementById('moreSheet')?.classList.remove('show'); }
+function clickBottomNav(nav) {
+  if (nav === 'chart') switchTab(lastChartSubTab || 'chart');
+  else if (nav === 'analysis') switchTab(lastAnalysisSubTab || 'ai');
+  else switchTab(nav);
+}
+
 function switchTab(t) {
+  if (t === 'chart' || t === 'fine' || t === 'transit') lastChartSubTab = t;
+  if (t === 'ai' || t === 'synastry') lastAnalysisSubTab = t;
   if (t === 'fine') trackAnalyticsEvent('fine_chart_view');
   else if (t === 'transit') { trackAnalyticsEvent('transit_view'); renderTransit(); }
   else if (t === 'synastry') trackAnalyticsEvent('synastry_view');
   else if (t === 'ai') trackAnalyticsEvent('ai_tab_view');
+
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.t === t));
   document.querySelectorAll('.panel').forEach(x => x.classList.toggle('active', x.id === 'p-' + t));
+
+  const bnavGroup = (t === 'chart' || t === 'fine' || t === 'transit') ? 'chart'
+    : ((t === 'ai' || t === 'synastry') ? 'analysis' : t);
+  document.querySelectorAll('.bnav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === bnavGroup));
+
+  const subChart = document.getElementById('subnav-chart');
+  const subAnalysis = document.getElementById('subnav-analysis');
+  if (subChart) subChart.style.display = (t === 'chart' || t === 'fine' || t === 'transit') ? 'block' : 'none';
+  if (subAnalysis) subAnalysis.style.display = (t === 'ai' || t === 'synastry') ? 'block' : 'none';
+
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -3885,11 +4137,20 @@ function renderChart() {
       （總差 ${fmtSignedMin(c.tstInfo.totalDiffMin)}）
     </div>` : '';
 
+  const isClean = baziChartClarity === 'clean';
+  const showRelBox = !isClean || baziRelDrawerOpen;
   contentEl.innerHTML = `
-    <div class="card" style="padding:8px;">
+    <div class="card">
+      <div class="chart-mode-bar">
+        <span style="font-size:var(--xy-fs-title);font-weight:800;color:#1d2129;">四柱八字本命盤</span>
+        <div class="chart-mode-seg">
+          <button type="button" class="chart-mode-btn${isClean ? ' active' : ''}" onclick="baziChartClarity='clean';renderChart();">精簡大字</button>
+          <button type="button" class="chart-mode-btn${!isClean ? ' active' : ''}" onclick="baziChartClarity='full';renderChart();">完整神煞</button>
+        </div>
+      </div>
       ${dstBanner}
       ${tstBanner}
-      <table class="mp-table">
+      <table class="mp-table${isClean ? ' mode-clean' : ''}">
         <tr><th class="mp-k">項目</th><th>時柱</th><th>日柱</th><th>月柱</th><th>年柱</th></tr>
         <tr class="mp-alt">
           <td class="mp-k">主星</td>
@@ -3911,32 +4172,37 @@ function renderChart() {
           <td class="mp-k">副星</td>
           ${ord4.map(i => four[i] ? `<td>${c.hiddenTen[four[i][1]].map(x => `<div class="mp-sub-line">${x.ten}</div>`).join('')}</td>` : `<td>—</td>`).join('')}
         </tr>
-        <tr>
+        <tr class="mp-extra-row">
           <td class="mp-k">納音</td>
           ${ord4.map(i => `<td>${four[i] ? nayinOf(gzIdx(four[i])) : '—'}</td>`).join('')}
         </tr>
-        <tr class="mp-alt">
+        <tr class="mp-alt mp-extra-row">
           <td class="mp-k">星運</td>
           ${ord4.map(i => `<td>${four[i] ? stageOf(c.dayGan, z2i(four[i][1])) : '—'}</td>`).join('')}
         </tr>
-        <tr>
+        <tr class="mp-extra-row">
           <td class="mp-k">自坐</td>
           ${ord4.map(i => `<td>${four[i] ? stageOf(g2i(four[i][0]), z2i(four[i][1])) : '—'}</td>`).join('')}
         </tr>
-        <tr class="mp-alt">
+        <tr class="mp-alt mp-extra-row">
           <td class="mp-k">空亡</td>
           ${ord4.map(i => `<td>${four[i] ? kongWangOf(four[i]) : '—'}</td>`).join('')}
         </tr>
-        <tr>
+        <tr class="mp-extra-row">
           <td class="mp-k">神煞</td>
           ${ord4.map(i => `<td>${c.shenSha[i]?.length ? c.shenSha[i].map(s => `<span class="shensha-tag">${s}</span>`).join('') : '—'}</td>`).join('')}
         </tr>
       </table>
 
-      <div class="tip-box" style="margin-top:8px;">
-        <div class="tip-head">四柱提示（合沖刑害）</div>
-        <div class="tip-row"><div class="tip-k">天干</div><div class="tip-v">${c.rel4.gan}</div></div>
-        <div class="tip-row"><div class="tip-k">地支</div><div class="tip-v">${c.rel4.zhi}</div></div>
+      <div class="tip-box" style="margin-top:10px;border-radius:10px;">
+        <div class="tip-head" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;" onclick="baziRelDrawerOpen=!baziRelDrawerOpen;renderChart();">
+          <span>四柱提示（合沖刑害）</span>
+          <span style="font-size:12px;color:#1a6fd4;">${showRelBox ? '收起 ▴' : '展開 ▾'}</span>
+        </div>
+        <div style="display:${showRelBox ? 'block' : 'none'};">
+          <div class="tip-row"><div class="tip-k">天干</div><div class="tip-v">${c.rel4.gan}</div></div>
+          <div class="tip-row"><div class="tip-k">地支</div><div class="tip-v">${c.rel4.zhi}</div></div>
+        </div>
       </div>
     </div>
 
@@ -4579,7 +4845,9 @@ function renderFine() {
 /* ============================================================================
    流月・流日・流時細部運勢分析（流運分頁：十神 × 五行喜忌 × 刑沖合害）
    ============================================================================ */
-let baziTransitFocus = 'all'; // 'all' | 'month' | 'day' | 'hour'
+let baziTransitFocus = 'month'; // 'month' (預設流月聚焦) | 'day' | 'hour' | 'all'
+let baziTransitPickerOpen = false;
+let baziTransitRadarOpen = false;
 let baziTransitAiText = '';
 
 const BAZI_TENGOD_MAP = {
@@ -4933,99 +5201,119 @@ function renderTransit() {
     (baziTransitFocus === 'all' || baziTransitFocus === 'hour') ? renderBaZiTransitLayerCard(rep.hourAnalysis) : ''
   ].join('');
 
+  const showRadarCard = (baziTransitFocus === 'month' || baziTransitFocus === 'all' || baziTransitRadarOpen);
+  const showHourStrip = (baziTransitFocus === 'day' || baziTransitFocus === 'hour' || baziTransitFocus === 'all');
+  const capsuleTitle = `${rep.curFd ? `${rep.curFd.y}/${rep.curFd.m}/${rep.curFd.d}` : `${selYear}年`}・${rep.curFd ? `${rep.curFd.gz}日` : ''}`;
+  const capsuleSub = `${rep.curFm.gz}月（${rep.curFm.jieName}）・${rep.curFh ? `${rep.curFh.name} ${rep.curFh.range}` : ''}（點擊展開切換日期與時辰）`;
+
   wrap.innerHTML = `
     <div class="card">
       <div class="sec-title">
-        <span>🧭 流月・流日・流時細部運勢分析</span>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          <button type="button" class="btn-secondary" onclick="locateNow(false);baziTransitAiText='';renderFine();renderTransit();showToast('已對齊今日今時');" style="padding:4px 9px;font-size:11.5px;">📍 跳至今日今時</button>
-          <button type="button" class="btn-secondary" onclick="copyBaZiTransitReport()" style="padding:4px 9px;font-size:11.5px;">📋 複製報告</button>
+        <span>🧭 流運分析</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" onclick="locateNow(false);baziTransitAiText='';renderFine();renderTransit();showToast('已對齊今日今時');">📍 今日今時</button>
+          <button type="button" class="btn-secondary" onclick="copyBaZiTransitReport()">📋 複製</button>
         </div>
       </div>
 
-      <div class="tr-ctrl-grid">
+      <div class="tr-time-capsule" onclick="baziTransitPickerOpen=!baziTransitPickerOpen;renderTransit();" role="button" tabindex="0">
+        <div style="min-width:0;">
+          <div class="tr-time-capsule-main">📅 ${escapeHtml(capsuleTitle)}</div>
+          <div class="tr-time-capsule-sub">${escapeHtml(capsuleSub)}</div>
+        </div>
+        <span style="font-size:13px;font-weight:700;color:#1a6fd4;white-space:nowrap;">${baziTransitPickerOpen ? '收起 ▴' : '切換 ▾'}</span>
+      </div>
+
+      <div class="tr-ctrl-grid" style="display:${baziTransitPickerOpen ? 'grid' : 'none'};margin-top:10px;">
         <div>
           <label class="form-label">西曆快選日期</label>
-          <input type="date" class="text-inp" value="${dateVal}" min="1900-01-01" max="2100-12-31" onchange="jumpBaZiTransitDate(this.value)" style="padding:6px 8px;font-size:12.5px;">
+          <input type="date" class="text-inp" value="${dateVal}" min="1900-01-01" max="2100-12-31" onchange="jumpBaZiTransitDate(this.value)" style="padding:7px 8px;">
         </div>
         <div>
           <label class="form-label">流年</label>
-          <select class="sel-inp" onchange="selYear=parseInt(this.value,10);baziTransitAiText='';renderFine();renderTransit();" style="padding:6px 7px;font-size:12.5px;">${yearOpts.join('')}</select>
+          <select class="sel-inp" onchange="selYear=parseInt(this.value,10);baziTransitAiText='';renderFine();renderTransit();" style="padding:7px 7px;">${yearOpts.join('')}</select>
         </div>
         <div>
           <label class="form-label">流月（依節氣）</label>
-          <select class="sel-inp" onchange="selMonthIdx=parseInt(this.value,10);selDayDate='';baziTransitAiText='';renderFine();renderTransit();" style="padding:6px 7px;font-size:12.5px;">${monthOpts}</select>
+          <select class="sel-inp" onchange="selMonthIdx=parseInt(this.value,10);selDayDate='';baziTransitAiText='';renderFine();renderTransit();" style="padding:7px 7px;">${monthOpts}</select>
         </div>
         <div>
           <label class="form-label">流日</label>
-          <select class="sel-inp" onchange="setBaZiTransitDay(this.value)" style="padding:6px 7px;font-size:12.5px;">${dayOpts}</select>
+          <select class="sel-inp" onchange="setBaZiTransitDay(this.value)" style="padding:7px 7px;">${dayOpts}</select>
         </div>
         <div>
           <label class="form-label">流時</label>
-          <select class="sel-inp" onchange="setBaZiTransitHour(parseInt(this.value,10))" style="padding:6px 7px;font-size:12.5px;">${hourOpts}</select>
+          <select class="sel-inp" onchange="setBaZiTransitHour(parseInt(this.value,10))" style="padding:7px 7px;">${hourOpts}</select>
         </div>
       </div>
 
-      <div class="tr-summary-hero" style="margin-top:10px;">
-        <div style="flex:1;min-width:190px;">
-          <div style="font-size:13.5px;font-weight:700;color:#1f2329;">${escapeHtml(currentRec.name)}・${escapeHtml(rep.c.analysis.patName)}（喜用：${rep.c.analysis.xi.join('、')}）</div>
-          <div style="font-size:12px;color:#555b66;margin-top:4px;line-height:1.6;">
-            <div><strong>流月：</strong>${escapeHtml(rep.monthAnalysis.titleLabel)}（${rep.monthAnalysis.gTgName}／${rep.monthAnalysis.zTgName}・${rep.monthAnalysis.score}分）</div>
-            <div><strong>流日：</strong>${escapeHtml(rep.dayAnalysis.titleLabel)}（${rep.dayAnalysis.gTgName}／${rep.dayAnalysis.zTgName}・${rep.dayAnalysis.score}分）</div>
-            <div><strong>流時：</strong>${escapeHtml(rep.hourAnalysis.titleLabel)}（${rep.hourAnalysis.gTgName}／${rep.hourAnalysis.zTgName}・${rep.hourAnalysis.score}分）</div>
+      <div class="tr-summary-hero" style="margin-top:12px;">
+        <div style="flex:1;min-width:185px;">
+          <div style="font-size:var(--xy-fs-body);font-weight:800;color:#1d2129;">${escapeHtml(currentRec.name)}・${escapeHtml(rep.c.analysis.patName)}</div>
+          <div style="font-size:var(--xy-fs-xs);color:#555c6a;margin-top:4px;line-height:1.65;">
+            <div><strong>喜用神：</strong>${rep.c.analysis.xi.join('、')}</div>
+            <div><strong>流月：</strong>${rep.monthAnalysis.gz}月（${rep.monthAnalysis.score}分）｜<strong>流日：</strong>${rep.dayAnalysis.gz}日（${rep.dayAnalysis.score}分）</div>
+            <div><strong>流時：</strong>${rep.curFh ? rep.curFh.name : ''} ${rep.hourAnalysis.gz}（${rep.hourAnalysis.score}分）</div>
           </div>
         </div>
         <div class="tr-score-ring">
           <div class="tr-score-num" style="color:${rep.overallMeta.color};">${rep.overallScore}</div>
           <div class="tr-score-lbl" style="color:${rep.overallMeta.color};">${rep.overallMeta.icon} ${rep.overallMeta.level}</div>
-          <div style="font-size:10px;color:#7a818f;">綜合節奏</div>
+          <div style="font-size:11px;color:#7a818f;">綜合節奏</div>
         </div>
       </div>
 
-      <div class="tr-layer-tabs">
+      <div class="tr-layer-tabs" style="margin-bottom:0;">
+        <button type="button" class="tr-layer-btn${baziTransitFocus === 'month' ? ' active' : ''}" onclick="baziTransitFocus='month';renderTransit();">流月</button>
+        <button type="button" class="tr-layer-btn${baziTransitFocus === 'day' ? ' active' : ''}" onclick="baziTransitFocus='day';renderTransit();">流日</button>
+        <button type="button" class="tr-layer-btn${baziTransitFocus === 'hour' ? ' active' : ''}" onclick="baziTransitFocus='hour';renderTransit();">流時</button>
         <button type="button" class="tr-layer-btn${baziTransitFocus === 'all' ? ' active' : ''}" onclick="baziTransitFocus='all';renderTransit();">三層全覽</button>
-        <button type="button" class="tr-layer-btn${baziTransitFocus === 'month' ? ' active' : ''}" onclick="baziTransitFocus='month';renderTransit();">只看流月</button>
-        <button type="button" class="tr-layer-btn${baziTransitFocus === 'day' ? ' active' : ''}" onclick="baziTransitFocus='day';renderTransit();">只看流日</button>
-        <button type="button" class="tr-layer-btn${baziTransitFocus === 'hour' ? ' active' : ''}" onclick="baziTransitFocus='hour';renderTransit();">只看流時</button>
       </div>
     </div>
+
+    ${showHourStrip && baziTransitFocus === 'hour' ? `
+    <div class="card">
+      <div class="sec-title"><span>🕒 當日十二時辰節奏表（點擊切換）</span></div>
+      <div class="tr-hour-strip">${hoursStripHtml}</div>
+    </div>` : ''}
 
     ${layerCardsHtml}
 
+    ${showHourStrip && baziTransitFocus !== 'hour' ? `
     <div class="card">
-      <div class="sec-title">
-        <span>📅 本月重點日雷達（點擊日期立即切換詳情）</span>
-        <span style="font-size:11px;color:#7a818f;">${rep.curFm.gz}月（${rep.curFm.jieName}起）共 ${rep.monthHighlights.allDays.length} 日</span>
-      </div>
-      <div style="font-size:12px;font-weight:700;color:#1b8a4e;margin-bottom:4px;">🌟 順風把握日（喜用透出或合局助力，適合推進關鍵事項）</div>
-      <div class="tr-radar-grid">${favHtml}</div>
-      <div style="font-size:12px;font-weight:700;color:#c83e32;margin:10px 0 4px;">⚠️ 高張力留意日（忌神偏旺或刑沖原局，宜保守核對與留足緩衝）</div>
-      <div class="tr-radar-grid">${cautHtml}</div>
-    </div>
-
-    <div class="card">
-      <div class="sec-title">
-        <span>🕒 當日十二時辰節奏表（早子 → 亥時 → 晚子，點擊切換）</span>
-        <span style="font-size:11px;color:#7a818f;">${escapeHtml(rep.dayAnalysis.titleLabel)}</span>
-      </div>
+      <div class="sec-title"><span>🕒 當日十二時辰節奏表（點擊切換）</span></div>
       <div class="tr-hour-strip">${hoursStripHtml}</div>
+    </div>` : ''}
+
+    <div class="card">
+      <div class="sec-title" onclick="if(baziTransitFocus!=='month'&&baziTransitFocus!=='all'){baziTransitRadarOpen=!baziTransitRadarOpen;renderTransit();}" style="cursor:pointer;margin-bottom:${showRadarCard ? '12px' : '0'};">
+        <span>📅 本月重點日雷達（順風日／留意日）</span>
+        <span style="font-size:var(--xy-fs-xs);color:#1a6fd4;font-weight:700;">${showRadarCard ? '收起 ▴' : '展開 ▾'}</span>
+      </div>
+      <div style="display:${showRadarCard ? 'block' : 'none'};">
+        <div style="font-size:var(--xy-fs-sm);font-weight:700;color:#1b8a4e;margin-bottom:6px;">🌟 順風把握日（喜用透出或合局助力，適合推進關鍵事項）</div>
+        <div class="tr-radar-grid">${favHtml}</div>
+        <div style="font-size:var(--xy-fs-sm);font-weight:700;color:#c83e32;margin:12px 0 6px;">⚠️ 高張力留意日（忌神偏旺或刑沖原局，宜保守核對與留足緩衝）</div>
+        <div class="tr-radar-grid">${cautHtml}</div>
+      </div>
     </div>
 
     <div class="card">
       <div class="sec-title">
-        <span>✨ AI 深度流運解析（選填 Gemini API）</span>
-        <button type="button" class="btn-primary" id="btnBzTrAiGen" onclick="generateBaZiTransitAI()" style="width:auto;margin:0;padding:6px 13px;font-size:12px;">✨ 生成 AI 流運建議</button>
+        <span>✨ AI 深度流運解析（選填）</span>
+        <button type="button" class="btn-primary" id="btnBzTrAiGen" onclick="generateBaZiTransitAI()" style="width:auto;margin:0;padding:8px 14px;font-size:var(--xy-fs-xs);">✨ 生成 AI 建議</button>
       </div>
-      <div id="bzTrAiLoading" style="display:none;padding:16px 8px;text-align:center;color:#1a6fd4;font-size:12.5px;">
+      <div id="bzTrAiLoading" style="display:none;padding:16px 8px;text-align:center;color:#1a6fd4;font-size:var(--xy-fs-sm);">
         <span class="spinner"></span> 正在依實際流月／流日／流時十神與刑沖合害深度撰寫建議...
       </div>
-      <div id="bzTrAiOutput" class="ai-content">${baziTransitAiText ? renderMarkdown(baziTransitAiText) : '<div style="font-size:12px;color:#7a818f;">上方已由內建離線引擎完成精確十神、喜忌與刑沖合害分析；若您已設定 Gemini API Key（於「解盤 → 金鑰」），可點擊右上方按鈕生成更細膩的個人化行程建議。</div>'}</div>
+      <div id="bzTrAiOutput" class="ai-content">${baziTransitAiText ? renderMarkdown(baziTransitAiText) : '<div style="font-size:var(--xy-fs-xs);color:#7a818f;">上方已由內建離線引擎完成精確十神、喜忌與刑沖合害分析；若您已設定 Gemini API Key（於「分析 → 戰略解盤 → 金鑰」），可點擊按鈕生成更細膩的個人化行程建議。</div>'}</div>
     </div>
   `;
 }
 
 function setBaZiTransitDay(dateKey) {
   selDayDate = dateKey;
+  if (baziTransitFocus === 'month') baziTransitFocus = 'day';
   baziTransitAiText = '';
   renderFine();
   renderTransit();
@@ -6427,6 +6715,8 @@ function renderHistory() {
   const isSignedIn = Boolean(cState.user);
 
   document.getElementById('recCount').textContent = `${filtered.length} / ${records.length} 筆`;
+  const badgeEl = document.getElementById('recordCountBadge');
+  if (badgeEl) badgeEl.textContent = String(records.length);
   const listEl = document.getElementById('historyList');
   if (!filtered.length) {
     listEl.innerHTML = `<div style="text-align:center;padding:24px 8px;color:#7a818f;font-size:13px;">尚無符合條件的排盤記錄</div>`;
@@ -6697,6 +6987,7 @@ function initBirthNumberPickers() {
   });
 }
 
+try { applyFontSize(localStorage.getItem('xuanying_font_size') || 'md', false); } catch (_) { applyFontSize('md', false); }
 initControls();
 initBirthNumberPickers();
 loadLocalFallback();
