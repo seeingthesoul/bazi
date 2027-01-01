@@ -998,28 +998,67 @@ body {
   z-index: 50;
   display: flex;
   align-items: stretch;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(232, 242, 255, 0.97);
   backdrop-filter: blur(12px);
-  border-top: 1px solid #e3e6ed;
-  padding: 4px 4px calc(6px + env(safe-area-inset-bottom, 0px));
-  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+  border-top: 1px solid #c5dbfc;
+  padding: 5px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -2px 12px rgba(26, 111, 212, 0.08);
 }
 .bnav-item {
   flex: 1; border: none; background: transparent;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; padding: 5px 2px; color: #6b7280; cursor: pointer; position: relative; min-height: 52px;
+  gap: 2px; padding: 5px 2px; color: #475a75; cursor: pointer; position: relative; min-height: 52px;
+  border-radius: 11px; transition: background 0.14s, color 0.14s;
 }
 .bnav-ico { font-size: 20px; line-height: 1.1; }
 .bnav-lbl { font-size: 11.5px; font-weight: 600; line-height: 1.2; }
-.bnav-item.active { color: var(--xy-accent); }
+.bnav-item.active { color: #1256b3; background: rgba(26, 111, 212, 0.13); }
 .bnav-item.active .bnav-lbl { font-weight: 800; }
 .bnav-badge {
   position: absolute; top: 3px; right: calc(50% - 24px);
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
-  background: #e8ebf1; color: #4b5563; font-size: 10.5px; font-weight: 700;
+  background: #d2e4ff; color: #1e4b8f; font-size: 10.5px; font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .bnav-item.active .bnav-badge { background: var(--xy-accent); color: #fff; }
+
+/* 修正 iOS Safari input[type="date"] 在 Grid 內凸出與重疊 */
+.tr-ctrl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.tr-ctrl-grid > div { min-width: 0; }
+.tr-ctrl-full { grid-column: 1 / -1; }
+input[type="date"].text-inp {
+  width: 100%; max-width: 100%; min-width: 0;
+  display: block; box-sizing: border-box;
+  -webkit-appearance: none; appearance: none;
+  min-height: 42px; text-align: left;
+}
+.tr-ctrl-grid .sel-inp { width: 100%; max-width: 100%; min-width: 0; }
+
+/* 流日四柱顯示卡 */
+.tr-pillars-box {
+  margin: 8px 0 10px;
+  padding: 10px 8px;
+  background: #f5f9ff;
+  border: 1px solid #d4e4fb;
+  border-radius: 11px;
+}
+.tr-pillars-hd {
+  font-size: var(--xy-fs-xs); font-weight: 700; color: #1e4b8f;
+  margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.tr-pillars-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tr-pillar-col {
+  background: #fff; border: 1px solid #dfe9f7; border-radius: 9px;
+  padding: 6px 4px; text-align: center;
+}
+.tr-pillar-col.is-day { border-color: #1a6fd4; background: #eef5ff; }
+.tr-pillar-lbl { font-size: 11px; color: #5f6673; font-weight: 700; }
+.tr-pillar-gz { font-size: 21px; font-weight: 800; line-height: 1.25; margin: 2px 0; }
+.tr-pillar-tg { font-size: 11px; color: #555c6a; }
+.tr-natal-mini {
+  margin-top: 7px; padding-top: 6px; border-top: 1px dashed #d4e2f5;
+  display: flex; justify-content: space-around; gap: 4px; font-size: 11.5px; color: #555c6a;
+}
 
 .card { border-radius: 14px; padding: 15px 14px; margin-bottom: 12px; border: 1px solid var(--xy-border); box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
 .sec-title { font-size: var(--xy-fs-title); margin-bottom: 12px; border-left-width: 4px; padding-left: 9px; }
@@ -3245,6 +3284,51 @@ function applyFontSize(sz, showMsg = false) {
     showToast(`字體已切換為「${map[valid]}」`);
   }
 }
+let _baziCurrentTab = 'input';
+let _baziHandlingPop = false;
+let _baziLastBackWarn = 0;
+
+function _pushAppState(tab) {
+  if (_baziHandlingPop || typeof history === 'undefined' || !history.pushState) return;
+  try { history.pushState({ xyApp: true, tab }, ''); } catch (_) {}
+}
+
+function initMobileHistoryGuard() {
+  if (typeof history === 'undefined' || !history.replaceState) return;
+  try {
+    history.replaceState({ xyGuard: true, tab: 'input' }, '');
+    history.pushState({ xyApp: true, tab: 'input' }, '');
+  } catch (_) {}
+  window.addEventListener('popstate', (ev) => {
+    // 1. 優先關閉開啟中的彈窗／抽屜
+    const openMasks = ['moreSheet', 'authModal', 'editModal', 'delModal']
+      .map(id => document.getElementById(id))
+      .filter(el => el && el.classList.contains('show'));
+    if (openMasks.length) {
+      openMasks.forEach(el => el.classList.remove('show'));
+      try { history.pushState({ xyApp: true, tab: _baziCurrentTab }, ''); } catch (_) {}
+      return;
+    }
+    const st = ev.state;
+    // 2. 頁內返回上一個分頁
+    if (st && st.xyApp && st.tab && st.tab !== _baziCurrentTab) {
+      _baziHandlingPop = true;
+      switchTab(st.tab, true);
+      _baziHandlingPop = false;
+      return;
+    }
+    // 3. 已達程式最底層：防誤觸離開（2 秒內再按一次才離開）
+    if (st && st.xyGuard) {
+      const nowTs = Date.now();
+      if (nowTs - _baziLastBackWarn > 2200) {
+        _baziLastBackWarn = nowTs;
+        try { history.pushState({ xyApp: true, tab: _baziCurrentTab }, ''); } catch (_) {}
+        showToast('再按一次返回即可離開「玄應八字」');
+      }
+    }
+  });
+}
+
 function openMoreSheet() { document.getElementById('moreSheet')?.classList.add('show'); }
 function closeMoreSheet() { document.getElementById('moreSheet')?.classList.remove('show'); }
 function clickBottomNav(nav) {
@@ -3253,7 +3337,9 @@ function clickBottomNav(nav) {
   else switchTab(nav);
 }
 
-function switchTab(t) {
+function switchTab(t, fromPopState = false) {
+  const prevTab = _baziCurrentTab;
+  _baziCurrentTab = t;
   if (t === 'chart' || t === 'fine' || t === 'transit') lastChartSubTab = t;
   if (t === 'ai' || t === 'synastry') lastAnalysisSubTab = t;
   if (t === 'fine') trackAnalyticsEvent('fine_chart_view');
@@ -3273,6 +3359,7 @@ function switchTab(t) {
   if (subChart) subChart.style.display = (t === 'chart' || t === 'fine' || t === 'transit') ? 'block' : 'none';
   if (subAnalysis) subAnalysis.style.display = (t === 'ai' || t === 'synastry') ? 'block' : 'none';
 
+  if (!fromPopState && prevTab !== t) _pushAppState(t);
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -5052,8 +5139,14 @@ function computeBaZiTransitReport() {
       interactions: rep.interactions
     };
   });
-  const topFavorable = [...allDays].sort((a, b) => b.score - a.score || a.dateKey.localeCompare(b.dateKey)).slice(0, 4);
-  const topCaution = [...allDays].sort((a, b) => a.score - b.score || a.dateKey.localeCompare(b.dateKey)).slice(0, 4);
+  const topFavorable = [...allDays]
+    .sort((a, b) => b.score - a.score || a.dateKey.localeCompare(b.dateKey))
+    .slice(0, 4)
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  const topCaution = [...allDays]
+    .sort((a, b) => a.score - b.score || a.dateKey.localeCompare(b.dateKey))
+    .slice(0, 4)
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
 
   const dayHours = flowHours.map((h, idx) => {
     const rep = analyzeBaZiTransitLayer(c, 'hour', h);
@@ -5108,13 +5201,51 @@ function formatBaZiTransitText(rep) {
   return lines.join('\n');
 }
 
-function renderBaZiTransitLayerCard(layer) {
+function renderBaZiTransitLayerCard(layer, rep) {
   if (!layer) return '';
   const chips = [
     `<span class="tr-meta-chip ${layer.gIsXi ? 'good' : (layer.gIsJi ? 'warn' : '')}">天干：${layer.g}${layer.gWx}・${layer.gTgName}${layer.gIsXi ? '（喜用）' : (layer.gIsJi ? '（忌）' : '')}</span>`,
     `<span class="tr-meta-chip ${layer.zIsXi ? 'good' : (layer.zIsJi ? 'warn' : '')}">地支：${layer.z}${layer.zWx}・${layer.zTgName}${layer.zIsXi ? '（喜用）' : (layer.zIsJi ? '（忌）' : '')}</span>`,
     ...layer.interactions.slice(0, 4).map(s => `<span class="tr-meta-chip ${s.includes('合') ? 'good' : 'warn'}">${escapeHtml(s)}</span>`)
   ].join('');
+
+  let dayFourPillarsHtml = '';
+  if (layer.layerType === 'day' && rep) {
+    const lnGz = i2gz(((selYear - 4) % 60 + 60) % 60);
+    const lnGTg = (BAZI_TENGOD_MAP[tenShort(rep.c.dayGan, g2i(lnGz[0]))] || {}).name || '';
+    const pillars = [
+      { lbl: '流年', gz: lnGz, tg: lnGTg, isDay: false },
+      { lbl: '流月', gz: rep.monthAnalysis.gz, tg: rep.monthAnalysis.gTgName, isDay: false },
+      { lbl: '流日', gz: rep.dayAnalysis.gz, tg: rep.dayAnalysis.gTgName, isDay: true },
+      { lbl: '流時', gz: rep.hourAnalysis.gz, tg: rep.hourAnalysis.gTgName, isDay: false }
+    ];
+    const natal = rep.c.four || [];
+    const natalLabels = ['年', '月', '日', '時'];
+    dayFourPillarsHtml = `
+      <div class="tr-pillars-box">
+        <div class="tr-pillars-hd">
+          <span>🏛️ 當日流運四柱（流年・流月・流日・流時）</span>
+          <span style="font-weight:500;color:#555c6a;">${selYear}年</span>
+        </div>
+        <div class="tr-pillars-grid">
+          ${pillars.map(p => `
+            <div class="tr-pillar-col${p.isDay ? ' is-day' : ''}">
+              <div class="tr-pillar-lbl">${p.lbl}</div>
+              <div class="tr-pillar-gz"><span class="wx-${GAN_WX[g2i(p.gz[0])]}">${p.gz[0]}</span><span class="wx-${ZHI_WX[z2i(p.gz[1])]}">${p.gz[1]}</span></div>
+              <div class="tr-pillar-tg">${escapeHtml(p.tg)}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="tr-natal-mini">
+          <span>原局四柱：</span>
+          ${natal.map((gz, i) => gz
+            ? `<span>${natalLabels[i]} <strong class="wx-${GAN_WX[g2i(gz[0])]}">${gz[0]}</strong><strong class="wx-${ZHI_WX[z2i(gz[1])]}">${gz[1]}</strong></span>`
+            : `<span>${natalLabels[i]} —</span>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+
   const eventsHtml = layer.events.map(ev => {
     const cls = ev.type === 'good' ? 'ev-good' : (ev.type === 'warn' ? 'ev-warn' : (ev.type === 'alert' ? 'ev-alert' : ''));
     return `<div class="tr-event-item ${cls}"><span class="tr-event-tag">【${escapeHtml(ev.tag)}】</span>${escapeHtml(ev.text)}</div>`;
@@ -5128,8 +5259,9 @@ function renderBaZiTransitLayerCard(layer) {
         <span>${layer.icon} ${layer.layerLabel}深度解析｜${escapeHtml(layer.titleLabel)}</span>
         <span class="badge ${layer.badgeClass}">${layer.score} 分・${layer.level}</span>
       </div>
+      ${dayFourPillarsHtml}
       <div class="tr-meta-chips">${chips}</div>
-      <div style="font-size:12px;font-weight:700;color:#2c313a;margin-top:6px;">📌 可能發生的具體事件與情境</div>
+      <div style="font-size:var(--xy-fs-sm);font-weight:700;color:#2c313a;margin-top:8px;">📌 可能發生的具體事件與情境</div>
       <div class="tr-event-list">${eventsHtml}</div>
       <div class="tr-dodont-grid">
         <div class="tr-do-box"><div style="font-weight:700;margin-bottom:4px;">✅ 宜把握（順勢行動）</div>${dosHtml}</div>
@@ -5172,7 +5304,7 @@ function renderTransit() {
         <strong>🟢 ${d.m}/${d.d} (${d.gz}日)</strong>
         <span style="color:#1b8a4e;font-weight:700;">${d.score}分</span>
       </div>
-      <div style="color:#555b66;font-size:11px;margin-top:2px;">${d.gTgName}／${d.zTgName}${d.interactions.length ? '・' + escapeHtml(d.interactions[0]) : ''}</div>
+      <div style="color:#555b66;font-size:11.5px;margin-top:2px;">${d.gTgName}／${d.zTgName}${d.interactions.length ? '・' + escapeHtml(d.interactions[0]) : ''}</div>
     </button>
   `).join('');
 
@@ -5182,23 +5314,23 @@ function renderTransit() {
         <strong>🟠 ${d.m}/${d.d} (${d.gz}日)</strong>
         <span style="color:#c83e32;font-weight:700;">${d.score}分</span>
       </div>
-      <div style="color:#555b66;font-size:11px;margin-top:2px;">${d.gTgName}／${d.zTgName}${d.interactions.length ? '・' + escapeHtml(d.interactions[0]) : ''}</div>
+      <div style="color:#555b66;font-size:11.5px;margin-top:2px;">${d.gTgName}／${d.zTgName}${d.interactions.length ? '・' + escapeHtml(d.interactions[0]) : ''}</div>
     </button>
   `).join('');
 
   const hoursStripHtml = rep.dayHours.map(h => `
     <button type="button" class="tr-hour-cell${h.idx === selHourIdx ? ' active' : ''}" onclick="setBaZiTransitHour(${h.idx})">
       <div style="font-weight:700;color:#1f2329;">${escapeHtml(h.name)}</div>
-      <div style="font-size:9.5px;color:#7a818f;">${escapeHtml(h.range)}</div>
+      <div style="font-size:10px;color:#7a818f;">${escapeHtml(h.range)}</div>
       <div style="font-weight:700;color:${h.color};margin-top:2px;">${h.icon} ${h.score}</div>
-      <div style="font-size:9.5px;color:#555b66;">${h.gz}・${h.gTgName}</div>
+      <div style="font-size:10px;color:#555b66;">${h.gz}・${h.gTgName}</div>
     </button>
   `).join('');
 
   const layerCardsHtml = [
-    (baziTransitFocus === 'all' || baziTransitFocus === 'month') ? renderBaZiTransitLayerCard(rep.monthAnalysis) : '',
-    (baziTransitFocus === 'all' || baziTransitFocus === 'day') ? renderBaZiTransitLayerCard(rep.dayAnalysis) : '',
-    (baziTransitFocus === 'all' || baziTransitFocus === 'hour') ? renderBaZiTransitLayerCard(rep.hourAnalysis) : ''
+    (baziTransitFocus === 'all' || baziTransitFocus === 'month') ? renderBaZiTransitLayerCard(rep.monthAnalysis, rep) : '',
+    (baziTransitFocus === 'all' || baziTransitFocus === 'day') ? renderBaZiTransitLayerCard(rep.dayAnalysis, rep) : '',
+    (baziTransitFocus === 'all' || baziTransitFocus === 'hour') ? renderBaZiTransitLayerCard(rep.hourAnalysis, rep) : ''
   ].join('');
 
   const showRadarCard = (baziTransitFocus === 'month' || baziTransitFocus === 'all' || baziTransitRadarOpen);
@@ -5225,9 +5357,9 @@ function renderTransit() {
       </div>
 
       <div class="tr-ctrl-grid" style="display:${baziTransitPickerOpen ? 'grid' : 'none'};margin-top:10px;">
-        <div>
-          <label class="form-label">西曆快選日期</label>
-          <input type="date" class="text-inp" value="${dateVal}" min="1900-01-01" max="2100-12-31" onchange="jumpBaZiTransitDate(this.value)" style="padding:7px 8px;">
+        <div class="tr-ctrl-full">
+          <label class="form-label">西曆快選日期（自動換算節氣流月與流日）</label>
+          <input type="date" class="text-inp" value="${dateVal}" min="1900-01-01" max="2100-12-31" onchange="jumpBaZiTransitDate(this.value)" style="padding:8px 10px;">
         </div>
         <div>
           <label class="form-label">流年</label>
@@ -5287,7 +5419,7 @@ function renderTransit() {
 
     <div class="card">
       <div class="sec-title" onclick="if(baziTransitFocus!=='month'&&baziTransitFocus!=='all'){baziTransitRadarOpen=!baziTransitRadarOpen;renderTransit();}" style="cursor:pointer;margin-bottom:${showRadarCard ? '12px' : '0'};">
-        <span>📅 本月重點日雷達（順風日／留意日）</span>
+        <span>📅 本月重點日雷達（依日期排序）</span>
         <span style="font-size:var(--xy-fs-xs);color:#1a6fd4;font-weight:700;">${showRadarCard ? '收起 ▴' : '展開 ▾'}</span>
       </div>
       <div style="display:${showRadarCard ? 'block' : 'none'};">
@@ -5331,7 +5463,8 @@ function jumpBaZiTransitDate(val) {
   const [y, m, d] = val.split('-').map(Number);
   const c = currentRec.computed;
   const tz = currentRec.input?.tz ?? 8;
-  const noonUtcJD = gregorianToJD(y, m, d, 12, 0) - tz / 24;
+  // 以當日當地時間 12:00 換算 UTC 儒略日，精準對應立春與所屬節氣流月
+  const noonUtcJD = localToUTCJD(y, m, d, 12, tz);
   const bzYear = noonUtcJD >= lichunJD(y) ? y : y - 1;
   selYear = bzYear;
   const fms = getFlowMonthsForYear(bzYear, c.dayGan, c.hiddenTen, tz);
@@ -5339,7 +5472,11 @@ function jumpBaZiTransitDate(val) {
   let matchedM = 0;
   for (let i = 0; i < fms.length; i++) {
     const fds = getFlowDaysForMonth(fms[i], c.dayGan, c.hiddenTen, tz);
-    if (fds.some(fd => fd.dateKey === targetKey)) { matchedM = i; break; }
+    const exactHit = fds.find(fd => fd.dateKey === targetKey);
+    if (exactHit) {
+      matchedM = i;
+      if (!exactHit.isJieBeforeEndDate) break;
+    }
   }
   selMonthIdx = matchedM;
   selDayDate = targetKey;
@@ -5348,6 +5485,7 @@ function jumpBaZiTransitDate(val) {
   baziTransitAiText = '';
   renderFine();
   renderTransit();
+  showToast(`已切換至 ${y}/${m}/${d}（${fms[matchedM]?.gz || ''}月）`);
 }
 
 function copyBaZiTransitReport() {
@@ -6988,6 +7126,7 @@ function initBirthNumberPickers() {
 }
 
 try { applyFontSize(localStorage.getItem('xuanying_font_size') || 'md', false); } catch (_) { applyFontSize('md', false); }
+initMobileHistoryGuard();
 initControls();
 initBirthNumberPickers();
 loadLocalFallback();
