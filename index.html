@@ -14,7 +14,7 @@ body {
   color: #1f2329;
   padding-bottom: 56px;
   line-height: 1.45;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 .wrap { max-width: 760px; margin: 0 auto; padding: 8px; }
 
@@ -953,21 +953,22 @@ body {
   font-size: var(--xy-fs-body);
   line-height: var(--xy-lh);
   padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  overflow-x: clip;
 }
-.wrap { max-width: 780px; padding: 10px 10px 16px; }
+.wrap { max-width: 780px; padding: 10px 10px 16px; overflow-x: clip; }
 .appbar { background: #1d2028; padding: 11px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
 .appbar .title { font-size: 17px; letter-spacing: 0.2px; }
 .appbar .sub { font-size: 12px; color: #b9beca; margin-top: 2px; }
-.iconbtn { padding: 7px 12px; font-size: 13.5px; border-radius: 20px; background: rgba(255,255,255,0.13); }
+.iconbtn { padding: 7px 12px; font-size: 13.5px; border-radius: 20px; background: rgba(255,255,255,0.13); touch-action: manipulation; }
 .iconbtn-more { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 18px; font-weight: 800; border-radius: 50%; }
 
 .subnav-wrap {
-  background: rgba(245, 246, 248, 0.94);
-  backdrop-filter: blur(8px);
+  background: #f5f6f8;
   position: sticky;
   top: 56px;
   z-index: 24;
   padding: 8px 10px 4px;
+  border-bottom: 1px solid #eaecf0;
 }
 .subnav-pills {
   max-width: 760px;
@@ -988,7 +989,8 @@ body {
   padding: 9px 4px;
   border-radius: 9px;
   cursor: pointer;
-  transition: all 0.15s;
+  touch-action: manipulation;
+  transition: background 0.12s, color 0.12s;
 }
 .subnav-pill.active { background: #fff; color: var(--xy-accent); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
 
@@ -998,17 +1000,19 @@ body {
   z-index: 50;
   display: flex;
   align-items: stretch;
-  background: rgba(232, 242, 255, 0.97);
-  backdrop-filter: blur(12px);
+  background: #e8f2ff;
   border-top: 1px solid #c5dbfc;
   padding: 5px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-  box-shadow: 0 -2px 12px rgba(26, 111, 212, 0.08);
+  box-shadow: 0 -2px 10px rgba(26, 111, 212, 0.08);
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  touch-action: manipulation;
 }
 .bnav-item {
   flex: 1; border: none; background: transparent;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; padding: 5px 2px; color: #475a75; cursor: pointer; position: relative; min-height: 52px;
-  border-radius: 11px; transition: background 0.14s, color 0.14s;
+  border-radius: 11px; touch-action: manipulation; transition: background 0.12s, color 0.12s;
 }
 .bnav-ico { font-size: 20px; line-height: 1.1; }
 .bnav-lbl { font-size: 11.5px; font-weight: 600; line-height: 1.2; }
@@ -1078,7 +1082,7 @@ input[type="date"].text-inp {
 .rec-card { padding: 13px 14px; border-radius: 12px; }
 .rec-name { font-size: var(--xy-fs-title); }
 .rec-dates, .rec-note { font-size: var(--xy-fs-xs); line-height: 1.55; }
-.note-ta { font-size: var(--xy-fs-body); line-height: var(--xy-lh); }
+.note-ta { font-size: max(16px, var(--xy-fs-body)); line-height: var(--xy-lh); }
 
 /* 八字命盤「精簡大字模式」 */
 .mp-table .mp-gan, .mp-table .mp-zhi { font-size: 27px; font-weight: 800; line-height: 1.2; padding: 6px 2px; }
@@ -3287,10 +3291,20 @@ function applyFontSize(sz, showMsg = false) {
 let _baziCurrentTab = 'input';
 let _baziHandlingPop = false;
 let _baziLastBackWarn = 0;
+let _baziLastPushTs = 0;
 
 function _pushAppState(tab) {
   if (_baziHandlingPop || typeof history === 'undefined' || !history.pushState) return;
-  try { history.pushState({ xyApp: true, tab }, ''); } catch (_) {}
+  const nowTs = Date.now();
+  try {
+    // 連續快速切換分頁時改用 replaceState，避免觸發 Safari History 頻率限制
+    if (nowTs - _baziLastPushTs < 400 && history.replaceState) {
+      history.replaceState({ xyApp: true, tab }, '');
+    } else {
+      history.pushState({ xyApp: true, tab }, '');
+      _baziLastPushTs = nowTs;
+    }
+  } catch (_) {}
 }
 
 function initMobileHistoryGuard() {
@@ -3300,7 +3314,6 @@ function initMobileHistoryGuard() {
     history.pushState({ xyApp: true, tab: 'input' }, '');
   } catch (_) {}
   window.addEventListener('popstate', (ev) => {
-    // 1. 優先關閉開啟中的彈窗／抽屜
     const openMasks = ['moreSheet', 'authModal', 'editModal', 'delModal']
       .map(id => document.getElementById(id))
       .filter(el => el && el.classList.contains('show'));
@@ -3310,14 +3323,12 @@ function initMobileHistoryGuard() {
       return;
     }
     const st = ev.state;
-    // 2. 頁內返回上一個分頁
     if (st && st.xyApp && st.tab && st.tab !== _baziCurrentTab) {
       _baziHandlingPop = true;
       switchTab(st.tab, true);
       _baziHandlingPop = false;
       return;
     }
-    // 3. 已達程式最底層：防誤觸離開（2 秒內再按一次才離開）
     if (st && st.xyGuard) {
       const nowTs = Date.now();
       if (nowTs - _baziLastBackWarn > 2200) {
@@ -3338,7 +3349,15 @@ function clickBottomNav(nav) {
 }
 
 function switchTab(t, fromPopState = false) {
+  // 離開評語頁等含 textarea 頁面時先釋放焦點，避免 iOS Safari 隱藏已聚焦輸入框導致整個頁面卡死
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT' || ae.tagName === 'SELECT')) {
+    try { ae.blur(); } catch (_) {}
+  }
   const prevTab = _baziCurrentTab;
+  if (prevTab === t && document.getElementById('p-' + t)?.classList.contains('active')) {
+    return;
+  }
   _baziCurrentTab = t;
   if (t === 'chart' || t === 'fine' || t === 'transit') lastChartSubTab = t;
   if (t === 'ai' || t === 'synastry') lastAnalysisSubTab = t;
@@ -3360,7 +3379,7 @@ function switchTab(t, fromPopState = false) {
   if (subAnalysis) subAnalysis.style.display = (t === 'ai' || t === 'synastry') ? 'block' : 'none';
 
   if (!fromPopState && prevTab !== t) _pushAppState(t);
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  requestAnimationFrame(() => { try { window.scrollTo(0, 0); } catch (_) {} });
 }
 
 function initControls() {
@@ -5096,6 +5115,9 @@ function analyzeBaZiTransitLayer(c, layerType, item) {
   };
 }
 
+let _baziTransitCacheKey = '';
+let _baziTransitCacheVal = null;
+
 function computeBaZiTransitReport() {
   if (!currentRec) return null;
   const c = currentRec.computed;
@@ -5104,6 +5126,10 @@ function computeBaZiTransitReport() {
   const todayKey = dateKeyOf(now.y, now.m, now.d);
   const tz = selDayDate === todayKey ? now.offset : fallbackTz;
   const zr = currentRec.input?.ziRule || '23';
+  const cacheKey = `${currentRec.id}|${currentRec.updatedAt || 0}|${selYear}|${selMonthIdx}|${selDayDate}|${selHourIdx}|${tz}|${zr}`;
+  if (_baziTransitCacheKey === cacheKey && _baziTransitCacheVal) {
+    return _baziTransitCacheVal;
+  }
 
   const flowMonths = getFlowMonthsForYear(selYear, c.dayGan, c.hiddenTen, tz);
   if (selMonthIdx < 0 || selMonthIdx > 11) selMonthIdx = 0;
@@ -5166,13 +5192,16 @@ function computeBaZiTransitReport() {
   const overallScore = Math.round(monthAnalysis.score * 0.4 + dayAnalysis.score * 0.4 + hourAnalysis.score * 0.2);
   const overallMeta = baziTransitLevelMeta(overallScore);
 
-  return {
+  const resObj = {
     c, flowMonths, curFm, flowDays, curFd, flowHours, curFh,
     monthAnalysis, dayAnalysis, hourAnalysis,
     monthHighlights: { allDays, topFavorable, topCaution },
     dayHours,
     overallScore, overallMeta
   };
+  _baziTransitCacheKey = `${currentRec.id}|${currentRec.updatedAt || 0}|${selYear}|${selMonthIdx}|${selDayDate}|${selHourIdx}|${tz}|${zr}`;
+  _baziTransitCacheVal = resObj;
+  return resObj;
 }
 
 function formatBaZiTransitText(rep) {
