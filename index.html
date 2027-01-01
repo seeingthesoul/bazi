@@ -894,6 +894,38 @@ body {
   padding-top: 10px;
   border-top: 1px dashed #d4d7de;
 }
+/* 流月・流日・流時細部運勢分析（流運分頁） */
+.tr-ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 7px; margin-top: 8px; }
+.tr-summary-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: linear-gradient(135deg, #f5f8ff 0%, #f7faf8 100%); border: 1px solid #d5e2f5; border-radius: 10px; flex-wrap: wrap; }
+.tr-score-ring { min-width: 72px; text-align: center; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid #dde3ee; }
+.tr-score-num { font-size: 24px; font-weight: 800; line-height: 1.1; }
+.tr-score-lbl { font-size: 11px; font-weight: 700; margin-top: 2px; }
+.tr-layer-tabs { display: flex; gap: 6px; margin: 10px 0; flex-wrap: wrap; }
+.tr-layer-btn { flex: 1; min-width: 76px; padding: 8px 6px; border: 1px solid #d4d8e1; border-radius: 8px; background: #f5f6f9; color: #3d4450; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: center; }
+.tr-layer-btn.active { background: #1a6fd4; color: #fff; border-color: #1a6fd4; }
+.tr-meta-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.tr-meta-chip { padding: 4px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600; background: #f4f6fa; border: 1px solid #e0e4ed; color: #2c313a; }
+.tr-meta-chip.good { background: #f2fbf5; border-color: #b7e4c7; color: #196b3b; }
+.tr-meta-chip.warn { background: #fff5f5; border-color: #f5c2c7; color: #a8281e; }
+.tr-event-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+.tr-event-item { padding: 8px 10px; border-radius: 8px; border-left: 3px solid #1a6fd4; background: #f8f9fc; font-size: 12.5px; line-height: 1.6; color: #2c313a; }
+.tr-event-item.ev-good { border-left-color: #1b8a4e; background: #f4fbf6; }
+.tr-event-item.ev-warn { border-left-color: #d47a00; background: #fffaf0; }
+.tr-event-item.ev-alert { border-left-color: #c83e32; background: #fff4f3; }
+.tr-event-tag { display: inline-block; font-size: 11px; font-weight: 700; margin-right: 6px; color: #1f2329; }
+.tr-dodont-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
+.tr-do-box, .tr-dont-box { padding: 9px 11px; border-radius: 8px; font-size: 12px; line-height: 1.6; }
+.tr-do-box { background: #f3fbf5; border: 1px solid #ccebd6; color: #195334; }
+.tr-dont-box { background: #fff6f2; border: 1px solid #f7d2c4; color: #7a2d18; }
+.tr-radar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin-top: 6px; }
+.tr-radar-chip { padding: 7px 9px; border-radius: 8px; border: 1px solid #dfe3ec; background: #fff; cursor: pointer; text-align: left; font-size: 11.5px; line-height: 1.4; }
+.tr-radar-chip:hover { border-color: #1a6fd4; background: #f5f8ff; }
+.tr-radar-chip.active { border-color: #e85325; background: #fff5f2; box-shadow: inset 0 0 0 1px #e85325; }
+.tr-hour-strip { display: flex; gap: 5px; overflow-x: auto; padding: 4px 1px 6px; -webkit-overflow-scrolling: touch; }
+.tr-hour-cell { flex: 0 0 auto; min-width: 68px; padding: 6px 5px; border-radius: 8px; border: 1px solid #dfe3ec; background: #fff; cursor: pointer; text-align: center; font-size: 11px; line-height: 1.3; }
+.tr-hour-cell.active { border-color: #1a6fd4; background: #eef5ff; box-shadow: inset 0 0 0 1px #1a6fd4; }
+.badge-warn { background: #fff3d6; color: #9c5700; }
+.badge-caution { background: #fde8e6; color: #a8281e; }
 </style>
 <!-- Google Tag Manager -->
 <script>
@@ -936,6 +968,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="tab active" data-t="input" onclick="switchTab('input')">排盤</div>
   <div class="tab" data-t="chart" onclick="switchTab('chart')">命盤</div>
   <div class="tab" data-t="fine" onclick="switchTab('fine')">細盤</div>
+  <div class="tab" data-t="transit" onclick="switchTab('transit')">流運</div>
   <div class="tab" data-t="synastry" onclick="switchTab('synastry')">合盤</div>
   <div class="tab" data-t="ai" onclick="switchTab('ai')">解盤</div>
   <div class="tab" data-t="notes" onclick="switchTab('notes')">評語</div>
@@ -1123,6 +1156,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       尚未載入命盤，請先排盤或由「記錄」載入後檢視細盤。
     </div>
     <div id="fineContent" style="display:none;"></div>
+  </div>
+
+  <!-- ============ 分頁 3.2：流月・流日・流時細部運勢分析 ============ -->
+  <div class="panel" id="p-transit">
+    <div id="transitContent"></div>
   </div>
 
   <!-- ============ 分頁 3.5：雙人合盤分析 ============ -->
@@ -1998,7 +2036,7 @@ function getRedirectUrl() {
   if (typeof window !== 'undefined' && /^https?:$/i.test(window.location.protocol)) {
     return `${window.location.origin}${window.location.pathname}`;
   }
-  return 'https://seeingthesoul.github.io/bazi/';
+  return 'https://seeingthesoul.github.io/the_hidden_insight/';
 }
 window.toggleResetPwdBox = function(show) {
   const box = document.getElementById('resetPwdBox');
@@ -2978,6 +3016,7 @@ function trackAnalyticsEvent(eventName, params = {}) {
 
 function switchTab(t) {
   if (t === 'fine') trackAnalyticsEvent('fine_chart_view');
+  else if (t === 'transit') { trackAnalyticsEvent('transit_view'); renderTransit(); }
   else if (t === 'synastry') trackAnalyticsEvent('synastry_view');
   else if (t === 'ai') trackAnalyticsEvent('ai_tab_view');
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.t === t));
@@ -3802,6 +3841,7 @@ function loadRecord(rec, targetTab) {
   aiTargetYear = rec.readingYear || selYear || getCurrentMoment().y;
   renderChart();
   renderFine();
+  renderTransit();
   renderAI();
   renderNotes();
   renderSynastry();
@@ -4534,6 +4574,555 @@ function renderFine() {
       </div>
     </div>
   `;
+}
+
+/* ============================================================================
+   流月・流日・流時細部運勢分析（流運分頁：十神 × 五行喜忌 × 刑沖合害）
+   ============================================================================ */
+let baziTransitFocus = 'all'; // 'all' | 'month' | 'day' | 'hour'
+let baziTransitAiText = '';
+
+const BAZI_TENGOD_MAP = {
+  '比': { name: '比肩', good: '同儕支援到位、個人意志堅定，適合獨立推進核心任務或組隊協作', warn: '容易出現同業競爭、意見僵持或額外分攤開銷，財務與分工宜提前講清楚' },
+  '劫': { name: '劫財', good: '行動力與社交熱度提升，適合拓展人脈、快節奏協作與市場曝光', warn: '現金流較易外流、衝動消費或被臨時聚會／人情請託打亂預算，忌盲目跟單' },
+  '食': { name: '食神', good: '思緒流暢、創意與表達自然，適合企劃輸出、品牌分享、品嚐美食與舒壓', warn: '容易節奏偏鬆散、拖延收尾，或因飲食作息不規律影響專注力' },
+  '傷': { name: '傷官', good: '突破力強、點子犀利，適合打破舊框架、優化流程、展現個人專業辨識度', warn: '語氣容易偏直或對規範感到不耐，與主管／客戶溝通時建議先肯定再提建議' },
+  '財': { name: '正財', good: '務實回報浮現，適合談薪、報價、收款對帳、檢視長期理財與穩健資產', warn: '對瑣碎帳務或固定開銷容易感到壓力，消費與合約細節宜逐項核對' },
+  '才': { name: '偏財', good: '跨界機會、額外收入或商業談判靈感活躍，適合拓展副業、人脈變現與靈活資源調度', warn: '短線標的波動大、誘因多，切忌高槓桿或未經核查的大額轉帳' },
+  '官': { name: '正官', good: '制度與上級支援明顯，適合正式彙報、簽署合約、升遷評估與建立長期信用', warn: '外部規範、KPI 或長輩要求帶來壓力，宜提前交付關鍵成果並留好書面紀錄' },
+  '殺': { name: '七殺', good: '抗壓決斷力爆發，適合攻堅高難度專案、危機處理與開拓新局', warn: '節奏緊繃、突發急件或人際摩擦機率上升，務必控制步調並注意睡眠與肩頸放鬆' },
+  '印': { name: '正印', good: '貴人提點、學習吸收快，適合閱讀進修、規劃策略、取得證照或獲得長輩支援', warn: '容易想得太多而行動偏慢，建議先完成最小可行步驟，避免過度依賴他人決定' },
+  '梟': { name: '偏印', good: '直覺敏銳、洞察深層問題，適合獨立研究、技術鑽研、幕後佈局與非典型解方', warn: '思緒容易鑽牛角尖或覺得與環境格格不入，避免悶著猜測，多用客觀數據核對' }
+};
+
+const BAZI_PILLAR_DOMAIN = ['年柱（長輩／大環境／外部資源）', '月柱（事業／團隊／主管與原生家庭）', '日柱（自身狀態／伴侶／親密互動）', '時柱（專案產出／晚輩下屬／晚間行程）'];
+
+function baziTransitLevelMeta(score) {
+  if (score >= 76) return { level: '順風推進', badgeClass: 'badge-yes', color: '#1b8a4e', icon: '🟢' };
+  if (score >= 60) return { level: '穩健深耕', badgeClass: 'badge-blue', color: '#1a6fd4', icon: '🔵' };
+  if (score >= 48) return { level: '雙面張力', badgeClass: 'badge-warn', color: '#c87010', icon: '🟡' };
+  return { level: '審慎減速', badgeClass: 'badge-caution', color: '#c83e32', icon: '🟠' };
+}
+
+function detectPillarInteractions(targetGz, natalFour) {
+  if (!targetGz || targetGz.length < 2) return { goodHits: [], warnHits: [], summary: [] };
+  const tG = targetGz[0], tZ = targetGz[1];
+  const chongPairs = [['子','午'],['丑','未'],['寅','申'],['卯','酉'],['辰','戌'],['巳','亥']];
+  const liuHePairs = [['子','丑'],['寅','亥'],['卯','戌'],['辰','酉'],['巳','申'],['午','未']];
+  const haiPairs = [['子','未'],['丑','午'],['寅','巳'],['卯','辰'],['申','亥'],['酉','戌']];
+  const ganHePairs = [['甲','己'],['乙','庚'],['丙','辛'],['丁','壬'],['戊','癸']];
+  const xingPairs = [['寅','巳'],['巳','申'],['丑','戌'],['戌','未'],['子','卯']];
+  const selfXing = ['辰','午','酉','亥'];
+
+  const goodHits = [];
+  const warnHits = [];
+  const summary = [];
+
+  natalFour.forEach((gz, idx) => {
+    if (!gz || gz.length < 2) return;
+    const nG = gz[0], nZ = gz[1];
+    const dom = BAZI_PILLAR_DOMAIN[idx] || '原局';
+    const shortP = ['年','月','日','時'][idx] + '柱';
+
+    if (ganHePairs.some(([a, b]) => (tG === a && nG === b) || (tG === b && nG === a))) {
+      goodHits.push(`天干「${tG}${nG}合」引動${dom}：合作洽談與資源對接更易達成共識。`);
+      summary.push(`${tG}${nG}合(${shortP})`);
+    }
+    if (liuHePairs.some(([a, b]) => (tZ === a && nZ === b) || (tZ === b && nZ === a))) {
+      goodHits.push(`地支「${tZ}${nZ}六合」呼應${dom}：人際潤滑度佳，適合協調、約見或促成合作。`);
+      summary.push(`${tZ}${nZ}六合(${shortP})`);
+    }
+    if (chongPairs.some(([a, b]) => (tZ === a && nZ === b) || (tZ === b && nZ === a))) {
+      const extra = idx === 2 ? '（沖日支：留意伴侶溝通語氣、情緒波動或原訂行程突發調整）'
+        : (idx === 1 ? '（沖月支：留意職場任務變動、臨時插單或團隊協調）'
+          : '（行程與外部環境變動性較高，建議提早出門並預留備案）');
+      warnHits.push(`地支「${tZ}${nZ}相沖」直沖${dom}${extra}。`);
+      summary.push(`${tZ}${nZ}沖(${shortP})`);
+    }
+    if (haiPairs.some(([a, b]) => (tZ === a && nZ === b) || (tZ === b && nZ === a))) {
+      warnHits.push(`地支「${tZ}${nZ}相害」觸動${dom}：易有溝通誤解或期待落差，重要約定務必文字確認。`);
+      summary.push(`${tZ}${nZ}害(${shortP})`);
+    }
+    if (xingPairs.some(([a, b]) => (tZ === a && nZ === b) || (tZ === b && nZ === a)) || (tZ === nZ && selfXing.includes(tZ))) {
+      warnHits.push(`地支「${tZ}${nZ}相刑」影響${dom}：容易在細節上反覆糾結或自我施壓，宜放寬標準、分步完成。`);
+      summary.push(`${tZ}${nZ}刑(${shortP})`);
+    }
+  });
+  return { goodHits, warnHits, summary };
+}
+
+function analyzeBaZiTransitLayer(c, layerType, item) {
+  if (!c || !item || !item.gz) return null;
+  const layerLabel = layerType === 'month' ? '流月' : (layerType === 'day' ? '流日' : '流時');
+  const xi = Array.isArray(c.analysis?.xi) ? c.analysis.xi : [];
+  const ji = Array.isArray(c.analysis?.ji) ? c.analysis.ji : [];
+
+  const gWx = item.gWx || GAN_WX[g2i(item.gz[0])];
+  const zWx = item.zWx || ZHI_WX[z2i(item.gz[1])];
+  const gIsXi = xi.includes(gWx);
+  const zIsXi = xi.includes(zWx);
+  const gIsJi = ji.includes(gWx);
+  const zIsJi = ji.includes(zWx);
+
+  const gMeta = BAZI_TENGOD_MAP[item.gTg] || BAZI_TENGOD_MAP['比'];
+  const zMeta = BAZI_TENGOD_MAP[item.zTg] || BAZI_TENGOD_MAP['比'];
+  const inter = detectPillarInteractions(item.gz, c.four || []);
+
+  // 能量評分 (35-95)
+  let score = 64;
+  if (gIsXi) score += 10;
+  if (zIsXi) score += 12;
+  if (gIsJi) score -= 8;
+  if (zIsJi) score -= 10;
+  score += Math.min(10, inter.goodHits.length * 5);
+  score -= Math.min(18, inter.warnHits.length * 7);
+  score = Math.max(35, Math.min(95, Math.round(score)));
+  const levelMeta = baziTransitLevelMeta(score);
+
+  const events = [];
+  const gFavorable = gIsXi || (!gIsJi && score >= 62);
+  const zFavorable = zIsXi || (!zIsJi && score >= 62);
+
+  events.push({
+    tag: `天干主象・${gMeta.name}（${item.g}${gWx}${gIsXi ? '・喜用' : (gIsJi ? '・忌神' : '')}）`,
+    type: gIsXi ? 'good' : (gIsJi ? 'warn' : 'focus'),
+    text: gFavorable ? gMeta.good + '。' : gMeta.warn + '。'
+  });
+  events.push({
+    tag: `地支底氣・${zMeta.name}（${item.z}${zWx}${zIsXi ? '・喜用' : (zIsJi ? '・忌神' : '')}）`,
+    type: zIsXi ? 'good' : (zIsJi ? 'warn' : 'focus'),
+    text: zFavorable ? zMeta.good + '。' : zMeta.warn + '。'
+  });
+  inter.goodHits.slice(0, 2).forEach(txt => events.push({ tag: '合局助力', type: 'good', text: txt }));
+  inter.warnHits.slice(0, 2).forEach(txt => events.push({ tag: '刑沖張力預警', type: 'alert', text: txt }));
+
+  const dos = [];
+  const donts = [];
+  if (gIsXi || zIsXi) {
+    dos.push(`五行落入喜用神（${[gIsXi ? gWx : '', zIsXi ? zWx : ''].filter(Boolean).join('、')}）：適合主動推進關鍵決策、提案、洽談或收尾重要事項。`);
+  } else {
+    dos.push(`以「${gMeta.name}／${zMeta.name}」特質為切入點，優先處理可控、低風險的日常推進與複盤。`);
+  }
+  if (inter.goodHits.length) {
+    dos.push(`善用原局合化助力（${inter.summary.filter(s => s.includes('合')).slice(0, 2).join('、')}），多透過協作、拜訪或請益加速成果。`);
+  } else {
+    dos.push(`配合${gWx}／${zWx}氣場維持穩定作息與明確待辦順序，把精力集中在最重要的 1–2 件事。`);
+  }
+
+  if (gIsJi || zIsJi) {
+    donts.push(`五行觸及忌神（${[gIsJi ? gWx : '', zIsJi ? zWx : ''].filter(Boolean).join('、')}）：避免在此時段做情緒化決定、大額衝動消費或高風險承諾。`);
+  }
+  if (inter.warnHits.length) {
+    donts.push(`原局出現刑沖害（${inter.summary.filter(s => !s.includes('合')).slice(0, 2).join('、')}）：行程多留 15–20 分鐘緩衝，重要溝通務必文字確認，忌臨時翻盤。`);
+  }
+  if (!donts.length) {
+    donts.push('此層面阻力較輕，僅須留意別因行程排太滿而壓縮休息與核對細節的時間。');
+  }
+
+  const titleLabel = layerType === 'month'
+    ? `${item.gz}月（${item.jieName} ${item.startMD}起）`
+    : (layerType === 'day'
+      ? `${item.y}/${item.m}/${item.d} ${item.gz}日（農曆${item.lunarShort}）`
+      : `${item.name} ${item.range}（${item.gz}時）`);
+
+  return {
+    layerType,
+    layerLabel,
+    titleLabel,
+    gz: item.gz,
+    g: item.g, gWx, gTg: item.gTg, gTgName: gMeta.name, gIsXi, gIsJi,
+    z: item.z, zWx, zTg: item.zTg, zTgName: zMeta.name, zIsXi, zIsJi,
+    interactions: inter.summary,
+    score,
+    ...levelMeta,
+    events,
+    dos,
+    donts
+  };
+}
+
+function computeBaZiTransitReport() {
+  if (!currentRec) return null;
+  const c = currentRec.computed;
+  const fallbackTz = currentRec.input?.tz ?? 8;
+  const now = getCurrentMomentForInput(currentRec.input);
+  const todayKey = dateKeyOf(now.y, now.m, now.d);
+  const tz = selDayDate === todayKey ? now.offset : fallbackTz;
+  const zr = currentRec.input?.ziRule || '23';
+
+  const flowMonths = getFlowMonthsForYear(selYear, c.dayGan, c.hiddenTen, tz);
+  if (selMonthIdx < 0 || selMonthIdx > 11) selMonthIdx = 0;
+  const curFm = flowMonths[selMonthIdx];
+  const flowDays = getFlowDaysForMonth(curFm, c.dayGan, c.hiddenTen, tz);
+  let curFd = flowDays.find(d => d.dateKey === selDayDate);
+  if (!curFd) {
+    curFd = flowDays.find(d => d.dateKey === todayKey) || flowDays[0];
+    if (curFd) selDayDate = curFd.dateKey;
+  }
+  const flowHours = getFlowHoursForDay(curFd, c.dayGan, c.hiddenTen, zr);
+  if (selHourIdx < 0 || selHourIdx > 12) selHourIdx = 0;
+  const curFh = flowHours[selHourIdx] || flowHours[0];
+
+  const monthAnalysis = analyzeBaZiTransitLayer(c, 'month', curFm);
+  const dayAnalysis = analyzeBaZiTransitLayer(c, 'day', curFd);
+  const hourAnalysis = analyzeBaZiTransitLayer(c, 'hour', curFh);
+
+  const allDays = flowDays.map(d => {
+    const rep = analyzeBaZiTransitLayer(c, 'day', d);
+    return {
+      dateKey: d.dateKey,
+      y: d.y, m: d.m, d: d.d,
+      lunarShort: d.lunarShort,
+      gz: d.gz,
+      gTgName: rep.gTgName,
+      zTgName: rep.zTgName,
+      score: rep.score,
+      level: rep.level,
+      icon: rep.icon,
+      color: rep.color,
+      hasChong: rep.interactions.some(s => s.includes('沖')),
+      interactions: rep.interactions
+    };
+  });
+  const topFavorable = [...allDays].sort((a, b) => b.score - a.score || a.dateKey.localeCompare(b.dateKey)).slice(0, 4);
+  const topCaution = [...allDays].sort((a, b) => a.score - b.score || a.dateKey.localeCompare(b.dateKey)).slice(0, 4);
+
+  const dayHours = flowHours.map((h, idx) => {
+    const rep = analyzeBaZiTransitLayer(c, 'hour', h);
+    return {
+      idx,
+      name: h.name,
+      range: h.range,
+      gz: h.gz,
+      gTgName: rep.gTgName,
+      score: rep.score,
+      level: rep.level,
+      icon: rep.icon,
+      color: rep.color
+    };
+  });
+
+  const overallScore = Math.round(monthAnalysis.score * 0.4 + dayAnalysis.score * 0.4 + hourAnalysis.score * 0.2);
+  const overallMeta = baziTransitLevelMeta(overallScore);
+
+  return {
+    c, flowMonths, curFm, flowDays, curFd, flowHours, curFh,
+    monthAnalysis, dayAnalysis, hourAnalysis,
+    monthHighlights: { allDays, topFavorable, topCaution },
+    dayHours,
+    overallScore, overallMeta
+  };
+}
+
+function formatBaZiTransitText(rep) {
+  if (!rep || !currentRec) return '';
+  const lines = [];
+  lines.push(`【玄應八字｜流月・流日・流時細部運勢報告】`);
+  lines.push(`命主：${currentRec.name}｜格局：${rep.c.analysis.patName}｜喜用神：${rep.c.analysis.xi.join('、')}｜綜合節奏：${rep.overallScore}/100（${rep.overallMeta.level}）`);
+  lines.push(`流年：${selYear}年（${i2gz(((selYear - 4) % 60 + 60) % 60)}）`);
+  lines.push('');
+  for (const layer of [rep.monthAnalysis, rep.dayAnalysis, rep.hourAnalysis]) {
+    if (!layer) continue;
+    lines.push(`━━ ${layer.layerLabel}：${layer.titleLabel}｜${layer.score}分（${layer.level}） ━━`);
+    lines.push(`十神：天干${layer.gTgName}(${layer.g}${layer.gWx})／地支${layer.zTgName}(${layer.z}${layer.zWx})${layer.interactions.length ? `｜原局引動：${layer.interactions.join('、')}` : ''}`);
+    lines.push('可能發生的事件：');
+    layer.events.forEach(e => lines.push(`  • [${e.tag}] ${e.text}`));
+    lines.push('宜：');
+    layer.dos.forEach(d => lines.push(`  ✓ ${d}`));
+    lines.push('注意事項：');
+    layer.donts.forEach(d => lines.push(`  ⚠ ${d}`));
+    lines.push('');
+  }
+  lines.push('━━ 本月順風把握日 ━━');
+  rep.monthHighlights.topFavorable.forEach(d => lines.push(`  🟢 ${d.m}/${d.d}（${d.gz}日・${d.gTgName}）${d.score}分`));
+  lines.push('━━ 本月高張力留意日 ━━');
+  rep.monthHighlights.topCaution.forEach(d => lines.push(`  🟠 ${d.m}/${d.d}（${d.gz}日・${d.gTgName}${d.hasChong ? '・日支相沖' : ''}）${d.score}分`));
+  return lines.join('\n');
+}
+
+function renderBaZiTransitLayerCard(layer) {
+  if (!layer) return '';
+  const chips = [
+    `<span class="tr-meta-chip ${layer.gIsXi ? 'good' : (layer.gIsJi ? 'warn' : '')}">天干：${layer.g}${layer.gWx}・${layer.gTgName}${layer.gIsXi ? '（喜用）' : (layer.gIsJi ? '（忌）' : '')}</span>`,
+    `<span class="tr-meta-chip ${layer.zIsXi ? 'good' : (layer.zIsJi ? 'warn' : '')}">地支：${layer.z}${layer.zWx}・${layer.zTgName}${layer.zIsXi ? '（喜用）' : (layer.zIsJi ? '（忌）' : '')}</span>`,
+    ...layer.interactions.slice(0, 4).map(s => `<span class="tr-meta-chip ${s.includes('合') ? 'good' : 'warn'}">${escapeHtml(s)}</span>`)
+  ].join('');
+  const eventsHtml = layer.events.map(ev => {
+    const cls = ev.type === 'good' ? 'ev-good' : (ev.type === 'warn' ? 'ev-warn' : (ev.type === 'alert' ? 'ev-alert' : ''));
+    return `<div class="tr-event-item ${cls}"><span class="tr-event-tag">【${escapeHtml(ev.tag)}】</span>${escapeHtml(ev.text)}</div>`;
+  }).join('');
+  const dosHtml = layer.dos.map(d => `<div>✓ ${escapeHtml(d)}</div>`).join('');
+  const dontsHtml = layer.donts.map(d => `<div>⚠ ${escapeHtml(d)}</div>`).join('');
+
+  return `
+    <div class="card">
+      <div class="sec-title">
+        <span>${layer.icon} ${layer.layerLabel}深度解析｜${escapeHtml(layer.titleLabel)}</span>
+        <span class="badge ${layer.badgeClass}">${layer.score} 分・${layer.level}</span>
+      </div>
+      <div class="tr-meta-chips">${chips}</div>
+      <div style="font-size:12px;font-weight:700;color:#2c313a;margin-top:6px;">📌 可能發生的具體事件與情境</div>
+      <div class="tr-event-list">${eventsHtml}</div>
+      <div class="tr-dodont-grid">
+        <div class="tr-do-box"><div style="font-weight:700;margin-bottom:4px;">✅ 宜把握（順勢行動）</div>${dosHtml}</div>
+        <div class="tr-dont-box"><div style="font-weight:700;margin-bottom:4px;">⚠️ 注意事項與避雷</div>${dontsHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTransit() {
+  const wrap = document.getElementById('transitContent');
+  if (!wrap) return;
+  if (!currentRec) {
+    wrap.innerHTML = `<div class="card" style="text-align:center;color:#7a818f;padding:30px 12px;">尚未載入命盤，請先排盤或由「記錄」載入後，即可檢視流月・流日・流時詳細分析。</div>`;
+    return;
+  }
+  const rep = computeBaZiTransitReport();
+  if (!rep) return;
+
+  const dateVal = rep.curFd
+    ? `${rep.curFd.y}-${String(rep.curFd.m).padStart(2, '0')}-${String(rep.curFd.d).padStart(2, '0')}`
+    : '';
+  const yearOpts = [];
+  for (let y = Math.max(1900, selYear - 10); y <= Math.min(2100, selYear + 10); y++) {
+    yearOpts.push(`<option value="${y}" ${y === selYear ? 'selected' : ''}>${y}年（${i2gz(((y - 4) % 60 + 60) % 60)}）</option>`);
+  }
+  const monthOpts = rep.flowMonths.map(m =>
+    `<option value="${m.idx}" ${m.idx === selMonthIdx ? 'selected' : ''}>${m.gz}月（${m.jieName} ${m.startMD}起）</option>`
+  ).join('');
+  const dayOpts = rep.flowDays.map(d =>
+    `<option value="${d.dateKey}" ${d.dateKey === selDayDate ? 'selected' : ''}>${d.m}/${d.d} ${d.gz}日（${d.lunarShort.slice(-2)}）</option>`
+  ).join('');
+  const hourOpts = rep.flowHours.map((h, idx) =>
+    `<option value="${idx}" ${idx === selHourIdx ? 'selected' : ''}>${h.name} ${h.range} (${h.gz})</option>`
+  ).join('');
+
+  const favHtml = rep.monthHighlights.topFavorable.map(d => `
+    <button type="button" class="tr-radar-chip${d.dateKey === selDayDate ? ' active' : ''}" onclick="setBaZiTransitDay('${d.dateKey}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>🟢 ${d.m}/${d.d} (${d.gz}日)</strong>
+        <span style="color:#1b8a4e;font-weight:700;">${d.score}分</span>
+      </div>
+      <div style="color:#555b66;font-size:11px;margin-top:2px;">${d.gTgName}／${d.zTgName}${d.interactions.length ? '・' + escapeHtml(d.interactions[0]) : ''}</div>
+    </button>
+  `).join('');
+
+  const cautHtml = rep.monthHighlights.topCaution.map(d => `
+    <button type="button" class="tr-radar-chip${d.dateKey === selDayDate ? ' active' : ''}" onclick="setBaZiTransitDay('${d.dateKey}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>🟠 ${d.m}/${d.d} (${d.gz}日)</strong>
+        <span style="color:#c83e32;font-weight:700;">${d.score}分</span>
+      </div>
+      <div style="color:#555b66;font-size:11px;margin-top:2px;">${d.gTgName}／${d.zTgName}${d.interactions.length ? '・' + escapeHtml(d.interactions[0]) : ''}</div>
+    </button>
+  `).join('');
+
+  const hoursStripHtml = rep.dayHours.map(h => `
+    <button type="button" class="tr-hour-cell${h.idx === selHourIdx ? ' active' : ''}" onclick="setBaZiTransitHour(${h.idx})">
+      <div style="font-weight:700;color:#1f2329;">${escapeHtml(h.name)}</div>
+      <div style="font-size:9.5px;color:#7a818f;">${escapeHtml(h.range)}</div>
+      <div style="font-weight:700;color:${h.color};margin-top:2px;">${h.icon} ${h.score}</div>
+      <div style="font-size:9.5px;color:#555b66;">${h.gz}・${h.gTgName}</div>
+    </button>
+  `).join('');
+
+  const layerCardsHtml = [
+    (baziTransitFocus === 'all' || baziTransitFocus === 'month') ? renderBaZiTransitLayerCard(rep.monthAnalysis) : '',
+    (baziTransitFocus === 'all' || baziTransitFocus === 'day') ? renderBaZiTransitLayerCard(rep.dayAnalysis) : '',
+    (baziTransitFocus === 'all' || baziTransitFocus === 'hour') ? renderBaZiTransitLayerCard(rep.hourAnalysis) : ''
+  ].join('');
+
+  wrap.innerHTML = `
+    <div class="card">
+      <div class="sec-title">
+        <span>🧭 流月・流日・流時細部運勢分析</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" onclick="locateNow(false);baziTransitAiText='';renderFine();renderTransit();showToast('已對齊今日今時');" style="padding:4px 9px;font-size:11.5px;">📍 跳至今日今時</button>
+          <button type="button" class="btn-secondary" onclick="copyBaZiTransitReport()" style="padding:4px 9px;font-size:11.5px;">📋 複製報告</button>
+        </div>
+      </div>
+
+      <div class="tr-ctrl-grid">
+        <div>
+          <label class="form-label">西曆快選日期</label>
+          <input type="date" class="text-inp" value="${dateVal}" min="1900-01-01" max="2100-12-31" onchange="jumpBaZiTransitDate(this.value)" style="padding:6px 8px;font-size:12.5px;">
+        </div>
+        <div>
+          <label class="form-label">流年</label>
+          <select class="sel-inp" onchange="selYear=parseInt(this.value,10);baziTransitAiText='';renderFine();renderTransit();" style="padding:6px 7px;font-size:12.5px;">${yearOpts.join('')}</select>
+        </div>
+        <div>
+          <label class="form-label">流月（依節氣）</label>
+          <select class="sel-inp" onchange="selMonthIdx=parseInt(this.value,10);selDayDate='';baziTransitAiText='';renderFine();renderTransit();" style="padding:6px 7px;font-size:12.5px;">${monthOpts}</select>
+        </div>
+        <div>
+          <label class="form-label">流日</label>
+          <select class="sel-inp" onchange="setBaZiTransitDay(this.value)" style="padding:6px 7px;font-size:12.5px;">${dayOpts}</select>
+        </div>
+        <div>
+          <label class="form-label">流時</label>
+          <select class="sel-inp" onchange="setBaZiTransitHour(parseInt(this.value,10))" style="padding:6px 7px;font-size:12.5px;">${hourOpts}</select>
+        </div>
+      </div>
+
+      <div class="tr-summary-hero" style="margin-top:10px;">
+        <div style="flex:1;min-width:190px;">
+          <div style="font-size:13.5px;font-weight:700;color:#1f2329;">${escapeHtml(currentRec.name)}・${escapeHtml(rep.c.analysis.patName)}（喜用：${rep.c.analysis.xi.join('、')}）</div>
+          <div style="font-size:12px;color:#555b66;margin-top:4px;line-height:1.6;">
+            <div><strong>流月：</strong>${escapeHtml(rep.monthAnalysis.titleLabel)}（${rep.monthAnalysis.gTgName}／${rep.monthAnalysis.zTgName}・${rep.monthAnalysis.score}分）</div>
+            <div><strong>流日：</strong>${escapeHtml(rep.dayAnalysis.titleLabel)}（${rep.dayAnalysis.gTgName}／${rep.dayAnalysis.zTgName}・${rep.dayAnalysis.score}分）</div>
+            <div><strong>流時：</strong>${escapeHtml(rep.hourAnalysis.titleLabel)}（${rep.hourAnalysis.gTgName}／${rep.hourAnalysis.zTgName}・${rep.hourAnalysis.score}分）</div>
+          </div>
+        </div>
+        <div class="tr-score-ring">
+          <div class="tr-score-num" style="color:${rep.overallMeta.color};">${rep.overallScore}</div>
+          <div class="tr-score-lbl" style="color:${rep.overallMeta.color};">${rep.overallMeta.icon} ${rep.overallMeta.level}</div>
+          <div style="font-size:10px;color:#7a818f;">綜合節奏</div>
+        </div>
+      </div>
+
+      <div class="tr-layer-tabs">
+        <button type="button" class="tr-layer-btn${baziTransitFocus === 'all' ? ' active' : ''}" onclick="baziTransitFocus='all';renderTransit();">三層全覽</button>
+        <button type="button" class="tr-layer-btn${baziTransitFocus === 'month' ? ' active' : ''}" onclick="baziTransitFocus='month';renderTransit();">只看流月</button>
+        <button type="button" class="tr-layer-btn${baziTransitFocus === 'day' ? ' active' : ''}" onclick="baziTransitFocus='day';renderTransit();">只看流日</button>
+        <button type="button" class="tr-layer-btn${baziTransitFocus === 'hour' ? ' active' : ''}" onclick="baziTransitFocus='hour';renderTransit();">只看流時</button>
+      </div>
+    </div>
+
+    ${layerCardsHtml}
+
+    <div class="card">
+      <div class="sec-title">
+        <span>📅 本月重點日雷達（點擊日期立即切換詳情）</span>
+        <span style="font-size:11px;color:#7a818f;">${rep.curFm.gz}月（${rep.curFm.jieName}起）共 ${rep.monthHighlights.allDays.length} 日</span>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:#1b8a4e;margin-bottom:4px;">🌟 順風把握日（喜用透出或合局助力，適合推進關鍵事項）</div>
+      <div class="tr-radar-grid">${favHtml}</div>
+      <div style="font-size:12px;font-weight:700;color:#c83e32;margin:10px 0 4px;">⚠️ 高張力留意日（忌神偏旺或刑沖原局，宜保守核對與留足緩衝）</div>
+      <div class="tr-radar-grid">${cautHtml}</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>🕒 當日十二時辰節奏表（早子 → 亥時 → 晚子，點擊切換）</span>
+        <span style="font-size:11px;color:#7a818f;">${escapeHtml(rep.dayAnalysis.titleLabel)}</span>
+      </div>
+      <div class="tr-hour-strip">${hoursStripHtml}</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>✨ AI 深度流運解析（選填 Gemini API）</span>
+        <button type="button" class="btn-primary" id="btnBzTrAiGen" onclick="generateBaZiTransitAI()" style="width:auto;margin:0;padding:6px 13px;font-size:12px;">✨ 生成 AI 流運建議</button>
+      </div>
+      <div id="bzTrAiLoading" style="display:none;padding:16px 8px;text-align:center;color:#1a6fd4;font-size:12.5px;">
+        <span class="spinner"></span> 正在依實際流月／流日／流時十神與刑沖合害深度撰寫建議...
+      </div>
+      <div id="bzTrAiOutput" class="ai-content">${baziTransitAiText ? renderMarkdown(baziTransitAiText) : '<div style="font-size:12px;color:#7a818f;">上方已由內建離線引擎完成精確十神、喜忌與刑沖合害分析；若您已設定 Gemini API Key（於「解盤 → 金鑰」），可點擊右上方按鈕生成更細膩的個人化行程建議。</div>'}</div>
+    </div>
+  `;
+}
+
+function setBaZiTransitDay(dateKey) {
+  selDayDate = dateKey;
+  baziTransitAiText = '';
+  renderFine();
+  renderTransit();
+}
+
+function setBaZiTransitHour(idx) {
+  selHourIdx = idx;
+  baziTransitAiText = '';
+  renderFine();
+  renderTransit();
+}
+
+function jumpBaZiTransitDate(val) {
+  if (!currentRec || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;
+  const [y, m, d] = val.split('-').map(Number);
+  const c = currentRec.computed;
+  const tz = currentRec.input?.tz ?? 8;
+  const noonUtcJD = gregorianToJD(y, m, d, 12, 0) - tz / 24;
+  const bzYear = noonUtcJD >= lichunJD(y) ? y : y - 1;
+  selYear = bzYear;
+  const fms = getFlowMonthsForYear(bzYear, c.dayGan, c.hiddenTen, tz);
+  const targetKey = dateKeyOf(y, m, d);
+  let matchedM = 0;
+  for (let i = 0; i < fms.length; i++) {
+    const fds = getFlowDaysForMonth(fms[i], c.dayGan, c.hiddenTen, tz);
+    if (fds.some(fd => fd.dateKey === targetKey)) { matchedM = i; break; }
+  }
+  selMonthIdx = matchedM;
+  selDayDate = targetKey;
+  const dyIdx = getDaYunStepForDate(c, targetKey);
+  if (dyIdx >= 0) selDyIdx = dyIdx;
+  baziTransitAiText = '';
+  renderFine();
+  renderTransit();
+}
+
+function copyBaZiTransitReport() {
+  const rep = computeBaZiTransitReport();
+  if (!rep) return;
+  const txt = formatBaZiTransitText(rep);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast('已複製八字流運分析報告')).catch(() => showToast('複製失敗'));
+  } else {
+    showToast('此瀏覽器不支援自動複製');
+  }
+}
+
+async function generateBaZiTransitAI() {
+  const rep = computeBaZiTransitReport();
+  if (!rep) return;
+  let apiKey = '';
+  try { apiKey = (localStorage.getItem('bazi_custom_gemini_key') || '').trim(); } catch (_) {}
+  if (!apiKey) {
+    showToast('請先至「解盤 → ⚙️ 金鑰」設定 Gemini API Key，上方已提供完整離線分析');
+    return;
+  }
+  const loadingEl = document.getElementById('bzTrAiLoading');
+  const outEl = document.getElementById('bzTrAiOutput');
+  const btnEl = document.getElementById('btnBzTrAiGen');
+  if (loadingEl) loadingEl.style.display = 'block';
+  if (btnEl) btnEl.disabled = true;
+  try {
+    const summaryText = formatBaZiTransitText(rep);
+    const payload = {
+      systemInstruction: {
+        parts: [{
+          text: [
+            '你是「玄應八字」的現代人生戰略顧問，精通子平八字十神、喜用神與刑沖合害。',
+            '請嚴格依據提供的流月、流日、流時數據，進行去宿命化、具體可執行的現代生活／職場／財務／關係與作息分析。',
+            '嚴禁使用「血光之災」「孤寡」「短命」「破家」「剋夫」「剋妻」等恐嚇詞彙；輸出繁體中文 Markdown。'
+          ].join('\n')
+        }]
+      },
+      contents: [{
+        role: 'user',
+        parts: [{ text: `以下是系統精確算出的八字流月・流日・流時資料，請撰寫「流月主軸 → 流日可能事件與應對 → 流時當下節奏建議 → 宜忌清單」：\n\n${summaryText}` }]
+      }],
+      generationConfig: { temperature: 0.65, maxOutputTokens: 2048 }
+    };
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    if (!text) throw new Error('模型未回傳內容');
+    baziTransitAiText = text;
+    if (outEl) outEl.innerHTML = renderMarkdown(text);
+    showToast('AI 深度流運解析完成');
+  } catch (err) {
+    showToast(`AI 生成失敗：${err.message || err}`);
+  } finally {
+    if (loadingEl) loadingEl.style.display = 'none';
+    if (btnEl) btnEl.disabled = false;
+  }
 }
 
 /* ============================================================================
